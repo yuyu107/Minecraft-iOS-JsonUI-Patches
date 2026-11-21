@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Game inputs and generated patch results
+*.ipa
+*.mcpack
+minecraftpe*
+Payload/
+JSONUI_Output*/
+.jsonui_work_*/
+UNDO.json
+*_UNDO.json
+*_WAYPOINTS_UNDO.json
+*_失败日志.txt
+.DS_Store
+

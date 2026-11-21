@@ -1,0 +1,225 @@
+{
+  "build": "26.70.24 iOS ARM64",
+  "native_types": {
+    "flat": 2,
+    "infinite": 1,
+    "old": 0
+  },
+  "native_getter": 74394320,
+  "native_setter": 74394908,
+  "preset_setter": 130094484,
+  "property_lookup": 35024160,
+  "template_guard": 72510068,
+  "presets": [
+    {
+      "id": 0,
+      "selector_value": 3,
+      "name": "ClassicFlat",
+      "label": "经典超平坦",
+      "binding": "#flat_preset_0"
+    },
+    {
+      "id": 1,
+      "selector_value": 4,
+      "name": "TunnelersDream",
+      "label": "挖掘者之梦",
+      "binding": "#flat_preset_1"
+    },
+    {
+      "id": 2,
+      "selector_value": 5,
+      "name": "WaterWorld",
+      "label": "水世界",
+      "binding": "#flat_preset_2"
+    },
+    {
+      "id": 3,
+      "selector_value": 6,
+      "name": "Overworld",
+      "label": "主世界",
+      "binding": "#flat_preset_3"
+    },
+    {
+      "id": 4,
+      "selector_value": 7,
+      "name": "SnowyKingdom",
+      "label": "雪之王国",
+      "binding": "#flat_preset_4"
+    },
+    {
+      "id": 5,
+      "selector_value": 8,
+      "name": "BottomlessPit",
+      "label": "无底洞",
+      "binding": "#flat_preset_5"
+    },
+    {
+      "id": 6,
+      "selector_value": 9,
+      "name": "Desert",
+      "label": "沙漠",
+      "binding": "#flat_preset_6"
+    },
+    {
+      "id": 7,
+      "selector_value": 10,
+      "name": "RedstoneReady",
+      "label": "红石就绪",
+      "binding": "#flat_preset_7"
+    },
+    {
+      "id": 8,
+      "selector_value": 11,
+      "name": "TheVoid",
+      "label": "虚空",
+      "binding": "#flat_preset_8"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "radio_map_extension",
+      "offset": 42075136,
+      "hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aa5b2e4794d401001035018052e00313aae10314aae20314aa552e479494820091b506007141ffff54f55b42a9f35341a9fd7bc4a8c0035fd61f2003d523666c61745f7072657365745f300000000000000000000e030000000000000023666c61745f7072657365745f310000000000000000000e040000000000000023666c61745f7072657365745f320000000000000000000e050000000000000023666c61745f7072657365745f330000000000000000000e060000000000000023666c61745f7072657365745f340000000000000000000e070000000000000023666c61745f7072657365745f350000000000000000000e080000000000000023666c61745f7072657365745f360000000000000000000e090000000000000023666c61745f7072657365745f370000000000000000000e0a0000000000000023666c61745f7072657365745f380000000000000000000e0b00000000000000"
+    },
+    {
+      "name": "label_map_extension",
+      "offset": 42075648,
+      "hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aa31f62e94d401001035018052e00313aae10314aae20314aa2bf62e9494820091b506007141ffff54f55b42a9f35341a9fd7bc4a8c0035fd61f2003d50300000000000000e7bb8fe585b8e8b685e5b9b3e59da600000000000000000f0400000000000000e68c96e68e98e88085e4b98be6a2a600000000000000000f0500000000000000e6b0b4e4b896e7958c0000000000000000000000000000090600000000000000e4b8bbe4b896e7958c0000000000000000000000000000090700000000000000e99baae4b98be78e8be59bbd00000000000000000000000c0800000000000000e697a0e5ba95e6b49e0000000000000000000000000000090900000000000000e6b299e6bca00000000000000000000000000000000000060a00000000000000e7baa2e79fb3e5b0b1e7bbaa00000000000000000000000c0b00000000000000e8999ae7a9ba000000000000000000000000000000000006"
+    },
+    {
+      "name": "selector_getter",
+      "offset": 42076160,
+      "hex": "fd7bbea9f35301a9fd030091f30300aab0487b941f08007101030054680640f9099545f908c12c913f0100f11401899a80e21491a12809b021403a913919e597c00000b580421491a12809b021403a913419e597000100b4085840b9c8000035004040b91f20007168000054000c00110200001460008052f35341a9fd7bc2a8c0035fd6"
+    },
+    {
+      "name": "selector_setter",
+      "offset": 42076416,
+      "hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aaf40301aa350040b9bf0e007123030054bf2e0071e802005448008052e83300b9e1c30091f9487b94e00313aa64487b941f08007141020054760640f9c8fa47b91f050071c1010054c0e643f94518749460010037c99645f9c8c22c913f0100f10001899aa10e005106c34f9504000014e00313aae10314aae4487b94f55b42a9f35341a9fd7bc4a8c0035fd6"
+    }
+  ],
+  "call_hooks": [
+    {
+      "offset": 74112312,
+      "original_target": 60734848,
+      "target": 42075136
+    },
+    {
+      "offset": 74113308,
+      "original_target": 54386392,
+      "target": 42075648
+    }
+  ],
+  "pointer_hooks": [
+    {
+      "offset": 339790688,
+      "original_target": 74394320,
+      "target": 42076160
+    },
+    {
+      "offset": 339790760,
+      "original_target": 74394908,
+      "target": 42076416
+    }
+  ],
+  "assembly": {
+    "getter": [
+      "stp x29,x30,[sp,#-32]!",
+      "stp x19,x20,[sp,#16]",
+      "mov x29,sp",
+      "mov x19,x0",
+      "bl 0x46f2ad0",
+      "cmp w0,#2",
+      "b.ne done",
+      "ldr x8,[x19,#8]",
+      "ldr x9,[x8,#0xb28]",
+      "add x8,x8,#0xb30",
+      "cmp x9,#0",
+      "csel x20,x8,x9,eq",
+      "add x0,x20,#0x538",
+      "adrp x1,0x14d35000",
+      "add x1,x1,#0xe90",
+      "bl 0x2166d20",
+      "cbnz x0,found",
+      "add x0,x20,#0x510",
+      "adrp x1,0x14d35000",
+      "add x1,x1,#0xe90",
+      "bl 0x2166d20",
+      "cbz x0,classic",
+      "found:",
+      "ldr w8,[x0,#0x58]",
+      "cbnz w8,classic",
+      "ldr w0,[x0,#0x40]",
+      "cmp w0,#8",
+      "b.hi classic",
+      "add w0,w0,#3",
+      "b done",
+      "classic:",
+      "mov w0,#3",
+      "done:",
+      "ldp x19,x20,[sp,#16]",
+      "ldp x29,x30,[sp],#32",
+      "ret"
+    ],
+    "setter": [
+      "stp x29,x30,[sp,#-64]!",
+      "stp x19,x20,[sp,#16]",
+      "stp x21,x22,[sp,#32]",
+      "mov x29,sp",
+      "mov x19,x0",
+      "mov x20,x1",
+      "ldr w21,[x1]",
+      "cmp w21,#3",
+      "b.lo passthrough",
+      "cmp w21,#11",
+      "b.hi passthrough",
+      "mov w8,#2",
+      "str w8,[sp,#48]",
+      "add x1,sp,#48",
+      "bl 0x46f2d1c",
+      "mov x0,x19",
+      "bl 0x46f2ad0",
+      "cmp w0,#2",
+      "b.ne done",
+      "ldr x22,[x19,#8]",
+      "ldr w8,[x22,#0x7f8]",
+      "cmp w8,#1",
+      "b.ne done",
+      "ldr x0,[x22,#0x7c8]",
+      "bl 0x4526a74",
+      "tbnz w0,#0,done",
+      "ldr x9,[x22,#0xb28]",
+      "add x8,x22,#0xb30",
+      "cmp x9,#0",
+      "csel x0,x8,x9,eq",
+      "sub w1,w21,#3",
+      "bl 0x7c11594",
+      "b done",
+      "passthrough:",
+      "mov x0,x19",
+      "mov x1,x20",
+      "bl 0x46f2d1c",
+      "done:",
+      "ldp x21,x22,[sp,#32]",
+      "ldp x19,x20,[sp,#16]",
+      "ldp x29,x30,[sp],#64",
+      "ret"
+    ]
+  },
+  "legacy_test1": {
+    "hook": 74181072,
+    "cave": 42076928,
+    "length": 52,
+    "original_target": 130094396,
+    "stub_hexes": [
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aa010080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aa210080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aa410080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aa610080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aa810080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aaa10080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aac10080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aae10080529cc24f95f35341a9fd7bc2a8c0035fd6",
+      "fd7bbea9f35301a9fd030091f30300aaf403012a8ac24f9594000035e00313aa010180529cc24f95f35341a9fd7bc2a8c0035fd6"
+    ]
+  }
+}

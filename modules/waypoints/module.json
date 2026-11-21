@@ -1,0 +1,194 @@
+{
+  "module_id": "jsonui-player-waypoints-26.70.24-v0.6",
+  "expected_size": 360584128,
+  "build": "supplied 26.70.24 iOS ARM64",
+  "native_mode_in_game": 0,
+  "rule_index": 17,
+  "rule_element_size": 184,
+  "native_type_int": 2,
+  "native_int_setter": 130094376,
+  "template_guard": 72510068,
+  "original_enabled": 74403744,
+  "original_setter": 74404640,
+  "blocks": [
+    {
+      "name": "pregame_enabled",
+      "offset": 42077184,
+      "hex": "fd7bbea9f35301a9fd030091f30300aa080440f908f947b9a8000034790000941f0000f1e0079f1a03000014e00313aadc507b94f35341a9fd7bc2a8c0035fd6",
+      "assembly": [
+        "stp x29,x30,[sp,#-32]!",
+        "stp x19,x20,[sp,#16]",
+        "mov x29,sp",
+        "mov x19,x0",
+        "ldr x8,[x0,#8]",
+        "ldr w8,[x8,#0x7f8]",
+        "cbz w8,original",
+        "bl 0x2820e00",
+        "cmp x0,#0",
+        "cset w0,ne",
+        "b done",
+        "original:",
+        "mov x0,x19",
+        "bl 0x46f4fa0",
+        "done:",
+        "ldp x19,x20,[sp,#16]",
+        "ldp x29,x30,[sp],#32",
+        "ret"
+      ]
+    },
+    {
+      "name": "pregame_setter",
+      "offset": 42077440,
+      "hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aaf40301aa350040b9bf060071a8030054080440f908f947b9e802003434000094000300b4f60300aa015c40f921e03091c0820291e203152a42005fb24300805204008052e5031faae6031faae7031faaff1b00f9e8c30091efc14f95e01b40f9000100b4080040f9080540f900013fd604000014e00313aae10314aa64517b94f55b42a9f35341a9fd7bc4a8c0035fd6",
+      "assembly": [
+        "stp x29,x30,[sp,#-64]!",
+        "stp x19,x20,[sp,#16]",
+        "stp x21,x22,[sp,#32]",
+        "mov x29,sp",
+        "mov x19,x0",
+        "mov x20,x1",
+        "ldr w21,[x1]",
+        "cmp w21,#1",
+        "b.hi done",
+        "ldr x8,[x0,#8]",
+        "ldr w8,[x8,#0x7f8]",
+        "cbz w8,original",
+        "bl 0x2820e00",
+        "cbz x0,done",
+        "mov x22,x0",
+        "ldr x1,[x0,#0xb8]",
+        "add x1,x1,#0xc38",
+        "add x0,x22,#0xa0",
+        "mov w2,w21",
+        "orr x2,x2,#0x200000000",
+        "mov w3,#2",
+        "mov w4,#0",
+        "mov x5,xzr",
+        "mov x6,xzr",
+        "mov x7,xzr",
+        "str xzr,[sp,#48]",
+        "add x8,sp,#48",
+        "bl 0x7c11528",
+        "ldr x0,[sp,#48]",
+        "cbz x0,done",
+        "ldr x8,[x0]",
+        "ldr x8,[x8,#8]",
+        "blr x8",
+        "b done",
+        "original:",
+        "mov x0,x19",
+        "mov x1,x20",
+        "bl 0x46f5320",
+        "done:",
+        "ldp x21,x22,[sp,#32]",
+        "ldp x19,x20,[sp,#16]",
+        "ldp x29,x30,[sp],#64",
+        "ret"
+      ]
+    },
+    {
+      "name": "pregame_data_guard",
+      "offset": 42077696,
+      "hex": "fd7bbea9f35301a9fd030091130440f968fa47b9a802003460e643f91617749440020037689645f969c22c911f0100f13401889a88a64ba9880100b40ac133913f010aeb230100540ae570395f090071c10000540a414cb95f09007161000054e00314aa02000014e0031faaf35341a9fd7bc2a8c0035fd6",
+      "assembly": [
+        "stp x29,x30,[sp,#-32]!",
+        "stp x19,x20,[sp,#16]",
+        "mov x29,sp",
+        "ldr x19,[x0,#8]",
+        "ldr w8,[x19,#0x7f8]",
+        "cbz w8,fail",
+        "ldr x0,[x19,#0x7c8]",
+        "bl 0x4526a74",
+        "tbnz w0,#0,fail",
+        "ldr x8,[x19,#0xb28]",
+        "add x9,x19,#0xb30",
+        "cmp x8,#0",
+        "csel x20,x9,x8,eq",
+        "ldp x8,x9,[x20,#0xb8]",
+        "cbz x8,fail",
+        "add x10,x8,#0xcf0",
+        "cmp x9,x10",
+        "b.lo fail",
+        "ldrb w10,[x8,#0xc39]",
+        "cmp w10,#2",
+        "b.ne fail",
+        "ldr w10,[x8,#0xc40]",
+        "cmp w10,#2",
+        "b.ne fail",
+        "mov x0,x20",
+        "b done",
+        "fail:",
+        "mov x0,xzr",
+        "done:",
+        "ldp x19,x20,[sp,#16]",
+        "ldp x29,x30,[sp],#32",
+        "ret"
+      ]
+    }
+  ],
+  "pointer_hooks": [
+    {
+      "offset": 339791744,
+      "original_target": 74401160,
+      "target": 42077184
+    },
+    {
+      "offset": 339791960,
+      "original_target": 74403744,
+      "target": 42077184
+    },
+    {
+      "offset": 339792104,
+      "original_target": 74404640,
+      "target": 42077440
+    }
+  ],
+  "anchors": [
+    {
+      "offset": 74403744,
+      "hex": "000440f9bf1eff17"
+    },
+    {
+      "offset": 74401160,
+      "hex": "000440f94521ff17"
+    },
+    {
+      "offset": 74403980,
+      "hex": "f44fbea9fd7b01a9fd430091130440f968fa47b9c806003574e643f9882640f9"
+    },
+    {
+      "offset": 74404640,
+      "hex": "ffc301d1f85f03a9f65704a9f44f05a9fd7b06a9fd830191140440f9330040b9effdff97"
+    },
+    {
+      "offset": 74502684,
+      "hex": "ff8301d1f65703a9f44f04a9fd7b05a9fd430191330040b9750040b9080440f9090940f9"
+    },
+    {
+      "offset": 74502840,
+      "hex": "e82300918082029162025fb24300805204008052050080d2060080d2070080d29410d494"
+    },
+    {
+      "offset": 130094376,
+      "hex": "96c36b15"
+    },
+    {
+      "offset": 72510068,
+      "hex": "ff0301d1f44f02a9fd7b03a9fdc30091001040f9080040f909ad40f9e8030091"
+    }
+  ],
+  "strings": [
+    {
+      "offset": 308366335,
+      "text": "player_waypoints_selector"
+    },
+    {
+      "offset": 308366286,
+      "text": "#player_waypoints_off"
+    },
+    {
+      "offset": 308366308,
+      "text": "#player_waypoints_everyone"
+    }
+  ]
+}

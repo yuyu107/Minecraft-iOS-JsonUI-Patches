@@ -1,0 +1,21 @@
+{
+  "tool": "iOS JSON UI Modular 1.0.0",
+  "base_build": "user supplied 26.70.24 iOS ARM64",
+  "base_sha256": "5818a8af4a924831548adc097bbacd137b13c2d3fa47286a463b0244ce708353",
+  "all_selected_sha256": "8ddac6bc560391402cbc658f2449e8355e394aae8cdc987393a4fd86fda2ed12",
+  "all_selected_matches_previous_four_module_output": true,
+  "restore_exact": true,
+  "reselect_waypoints_only_sha256": "c3a1cf499d4b5882997a3106f346add153c741ec7a62ec4565278dd639f27723",
+  "reselect_matches_previous_waypoints_only_output": true,
+  "ui_combinations_checked": 32,
+  "unit_checks": [
+    "selection and order",
+    "UI filtering and merge",
+    "rollback and reconfiguration",
+    "all-or-nothing failure",
+    "mismatched manifest rejection",
+    "no output overwrite"
+  ],
+  "ios_runtime_tested": false,
+  "feature_changes": "integration only; prior module limitations remain"
+}

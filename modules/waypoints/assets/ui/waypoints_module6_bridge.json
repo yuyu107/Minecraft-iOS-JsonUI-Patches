@@ -1,0 +1,54 @@
+{
+  "namespace": "world_section",
+  "player_waypoints_option@settings_common.option_generic": {
+    "$control_name": "waypoints_module6.dropdown",
+    "$has_option_description": true,
+    "$option_description": "路径点独立模块6"
+  },
+  "player_waypoints_option_control": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "size": [
+      "100%",
+      "100%c"
+    ],
+    "controls": [
+      {
+        "player_waypoints_toggle_row": {
+          "ignored": true
+        }
+      },
+      {
+        "player_waypoints_description_spacing": {
+          "ignored": true
+        }
+      },
+      {
+        "player_waypoints_off_description": {
+          "ignored": true
+        }
+      },
+      {
+        "player_waypoints_everyone_description": {
+          "ignored": true
+        }
+      },
+      {
+        "dropdown@waypoints_module6.dropdown": {}
+      },
+      {
+        "marker": {
+          "type": "label",
+          "text": "路径点独立模块6",
+          "size": [
+            "100%",
+            12
+          ],
+          "font_scale_factor": 1.0,
+          "color": "$main_header_text_color",
+          "text_alignment": "left"
+        }
+      }
+    ]
+  }
+}

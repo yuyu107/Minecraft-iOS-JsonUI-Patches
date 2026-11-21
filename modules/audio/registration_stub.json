@@ -1,0 +1,23 @@
+{
+  "base_offset": 42076672,
+  "helper_offset": 75597720,
+  "hook_offset": 78047388,
+  "option_id": 371,
+  "code_size": 48,
+  "stub_hex": "fd7bbea9f35301a9fd030091f30300aa62df7f94e00313aa612e8052a20000105edf7f94f35341a9fd7bc2a8c0035fd66f6e6c696e655f617564696f5f656e61626c656400000014",
+  "assembly": [
+    "stp x29, x30, [sp, #-32]!",
+    "stp x19, x20, [sp, #16]",
+    "mov x29, sp",
+    "mov x19, x0",
+    "bl 0x4818798",
+    "mov x0, x19",
+    "mov w1, #0x173",
+    "adr x2, local_sso_at_0x2820A30",
+    "bl 0x4818798",
+    "ldp x19, x20, [sp, #16]",
+    "ldp x29, x30, [sp], #32",
+    "ret"
+  ],
+  "note": "Final 24 bytes are a read-only libc++ short-string object; helper copies input."
+}
