@@ -14,6 +14,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT/'core'))
+from profile_patch import try_apply
 FEATURES = [('hardcore', '极限模式'), ('audio', '在线音频'),
             ('flat', '超平坦预设选择'), ('old', '旧版世界选择'), ('waypoints', '玩家路径点')]
 ORDER = ['hardcore', 'audio', 'worldtypes', 'waypoints']
@@ -81,8 +83,8 @@ def build_pack(features, output):
         'name':'JSON UI 整合 · '+(' / '.join(dict(FEATURES)[f] for f in features) or '无界面模块'),
         'description':'由 iOS JSON UI 模块工具生成；停用旧测试包，保留本包。',
         'uuid':str(uuid.uuid5(uuid.NAMESPACE_URL, 'jsonui-suite/header/'+seed)),
-        'version':[1,0,0], 'min_engine_version':[1,21,0]},
-        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,0,0]}]}
+        'version':[1,1,0], 'min_engine_version':[1,21,0]},
+        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,1,0]}]}
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items(): z.writestr(name, json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
@@ -119,10 +121,18 @@ def invoke_backend(module, source, output, log):
     if module == 'hardcore': args.append('--apply')
     print('正在处理：'+module+'（结构检查可能需要几十秒）', flush=True)
     env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1')
-    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace', env=env)
-    log.write(result.stdout); log.flush()
-    if result.returncode or not output.is_file():
-        raise ValueError(module+' 模块拒绝应用：\n'+result.stdout[-2500:])
+    try:
+        profiled = try_apply(module, source, output)
+    except (OSError, ValueError, KeyError) as error:
+        log.write(module+' profile refused: '+str(error)+'\n'); log.flush()
+        raise
+    if profiled:
+        log.write('Profile backend: '+module+'\n'); log.flush()
+    else:
+        result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace', env=env)
+        log.write(result.stdout); log.flush()
+        if result.returncode or not output.is_file():
+            raise ValueError(module+' 模块拒绝应用：\n'+result.stdout[-2500:])
     suffix = '_WAYPOINTS_UNDO.json' if module == 'waypoints' else '_UNDO.json'
     record = read_json(str(output)+suffix)
     changes = record.get('changes', record.get('patches'))
@@ -138,7 +148,11 @@ def invoke_backend(module, source, output, log):
                 if lo < hi: expected[lo-pos:hi-pos] = raw[lo-at:hi-at]
             if expected != b.read(len(old)): raise ValueError('模块出现未声明的修改')
             pos += len(old)
-    return {'id':module, 'changes':changes, 'backend_sha256':digest(backend)}
+    record_out = {'id':module, 'changes':changes, 'backend_sha256':digest(backend)}
+    if record.get('profile'):
+        record_out.update(profile=record['profile'], engine_sha256=digest(ROOT/'core/profile_patch.py'),
+                          profile_sha256=digest(ROOT/'modules'/module/'profiles'/(record['profile']+'.json')))
+    return record_out
 
 def extract_input(source, dest):
     if source.suffix.lower() != '.ipa': shutil.copy2(source, dest); return None
@@ -182,7 +196,7 @@ def run(source, features, output, previous=None, remove=None, restore=False):
                     current.unlink(); current=nxt
             shutil.move(str(current),str(result_dir/'minecraftpe'))
             out_sha=digest(result_dir/'minecraftpe')
-            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.0.0','source':source.name,
+            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.1.0-test1','source':source.name,
                 'source_ipa_entry':entry,'base_sha256':base_sha,'output_sha256':out_sha,
                 'features':features,'modules':records,'ios_runtime_tested':False})
             if any(f != 'hardcore' for f in features): build_pack(features,result_dir/'JSON_UI_Selected.mcpack')
@@ -235,3 +249,4 @@ def main():
         print('\n已取消，输入文件未修改。'); return 130
 
 if __name__=='__main__': sys.exit(main())
+

@@ -1,21 +1,50 @@
 {
-  "tool": "iOS JSON UI Modular 1.0.0",
-  "base_build": "user supplied 26.70.24 iOS ARM64",
-  "base_sha256": "5818a8af4a924831548adc097bbacd137b13c2d3fa47286a463b0244ce708353",
-  "all_selected_sha256": "8ddac6bc560391402cbc658f2449e8355e394aae8cdc987393a4fd86fda2ed12",
-  "all_selected_matches_previous_four_module_output": true,
+  "tool": "iOS JSON UI Modular 1.1.0-test1",
+  "build_uuid": "D384CA96-830E-3BC0-B874-99E2FA436FB6",
+  "base_size": 343480224,
+  "base_sha256": "9cd2ac4e7a3da2a9dc15ccec8c878db587adce451d1ec047f911e8b532e9c124",
+  "all_selected_sha256": "d409b603b14c9d312aefe6363505b9a9a344654d2ff2425d13fbdc45635638f9",
+  "without_audio_sha256": "2d3a85771d8a76f24c2a3c260e548d9724f73fa399f272635151d8a74b267912",
   "restore_exact": true,
-  "reselect_waypoints_only_sha256": "c3a1cf499d4b5882997a3106f346add153c741ec7a62ec4565278dd639f27723",
-  "reselect_matches_previous_waypoints_only_output": true,
+  "known_native_combinations_checked": 16,
   "ui_combinations_checked": 32,
-  "unit_checks": [
-    "selection and order",
-    "UI filtering and merge",
-    "rollback and reconfiguration",
-    "all-or-nothing failure",
-    "mismatched manifest rejection",
-    "no output overwrite"
+  "checks": [
+    "ARM64 real Ore hardcore callback plus JSON getter, on/off, pointer/inline data, ASLR, observer/change notifications",
+    "Audio registration preserves original call and supplies native option 0x173 with copied short string",
+    "World type getter/setter forwarding, all nine preset ids, both map extensions",
+    "Waypoints rule integer ABI, pointer/inline data, template restrictions, invalid values, game mode forwarding",
+    "Original island branch skip, trap run, no function starts, no embedded data, no static incoming references",
+    "Reject partial overlays and whole-file corruption",
+    "Full suite all selected, remove audio, exact restore"
   ],
+  "native_services_mocked_in_emulator": true,
   "ios_runtime_tested": false,
-  "feature_changes": "integration only; prior module limitations remain"
+  "ui_assets_compared_with_new_build": false,
+  "gameplay_pending": [
+    "settings persistence and Ore UI synchronization",
+    "hardcore complete linked settings and world creation",
+    "preset terrain and old world generation",
+    "waypoints interaction and persisted rule"
+  ],
+  "legacy_validation": {
+    "tool": "iOS JSON UI Modular 1.0.0",
+    "base_build": "user supplied 26.70.24 iOS ARM64",
+    "base_sha256": "5818a8af4a924831548adc097bbacd137b13c2d3fa47286a463b0244ce708353",
+    "all_selected_sha256": "8ddac6bc560391402cbc658f2449e8355e394aae8cdc987393a4fd86fda2ed12",
+    "all_selected_matches_previous_four_module_output": true,
+    "restore_exact": true,
+    "reselect_waypoints_only_sha256": "c3a1cf499d4b5882997a3106f346add153c741ec7a62ec4565278dd639f27723",
+    "reselect_matches_previous_waypoints_only_output": true,
+    "ui_combinations_checked": 32,
+    "unit_checks": [
+      "selection and order",
+      "UI filtering and merge",
+      "rollback and reconfiguration",
+      "all-or-nothing failure",
+      "mismatched manifest rejection",
+      "no output overwrite"
+    ],
+    "ios_runtime_tested": false,
+    "feature_changes": "integration only; prior module limitations remain"
+  }
 }

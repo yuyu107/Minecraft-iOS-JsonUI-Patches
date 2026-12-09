@@ -1,0 +1,48 @@
+{
+  "profile": "d384ca96",
+  "module": "hardcore",
+  "runtime_tested": false,
+  "changes": [
+    {
+      "name": "ore_native_setter_adapter",
+      "offset": 44707028,
+      "before": "82ab559781ab559780ab55977fab55977eab55977dab55977cab55977bab55977aab559779ab559778ab559777ab559776ab559775ab559774ab5597",
+      "after": "fd7bbba9fd030091080440f9099545f90ac12c913f0100f14901899ae8830091090900f9e80f00f9e0430091210040396f335e94fd7bc5a8c0035fd6"
+    },
+    {
+      "name": "enable_json_toggle",
+      "offset": 76228468,
+      "before": "00008052",
+      "after": "20008052"
+    },
+    {
+      "name": "setter_adapter_entry",
+      "offset": 76228960,
+      "before": "ffc300d1",
+      "after": "ddc08717"
+    }
+  ],
+  "assembly": {
+    "ore_native_setter_adapter": {
+      "offset": 44707028,
+      "instructions": [
+        "stp x29,x30,[sp,#-80]!",
+        "mov x29,sp",
+        "ldr x8,[x0,#8]",
+        "ldr x9,[x8,#0xb28]",
+        "add x10,x8,#0xb30",
+        "cmp x9,#0",
+        "csel x9,x10,x9,eq",
+        "add x8,sp,#32",
+        "str x9,[x8,#0x10]",
+        "str x8,[sp,#24]",
+        "add x0,sp,#16",
+        "ldrb w1,[x1]",
+        "bl 0x422fac0",
+        "ldp x29,x30,[sp],#80",
+        "ret"
+      ],
+      "tail_hex": ""
+    }
+  }
+}

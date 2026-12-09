@@ -1,0 +1,40 @@
+{
+  "profile": "d384ca96",
+  "module": "audio",
+  "runtime_tested": false,
+  "changes": [
+    {
+      "name": "register_online_audio",
+      "offset": 44707156,
+      "before": "62ab559761ab559760ab55975fab55975eab55975dab55975cab55975bab55975aab559759ab559758ab559757ab559756ab559755ab559754ab559753ab559752ab559751ab5597",
+      "after": "fd7bbea9f35301a9fd030091f30300aaf1cd7c94e00313aa612e8052a2000010edcd7c94f35341a9fd7bc2a8c0035fd66f6e6c696e655f617564696f5f656e61626c656400000014"
+    },
+    {
+      "name": "append_registration_call",
+      "offset": 79735508,
+      "before": "952ef797",
+      "after": "a0607a97"
+    }
+  ],
+  "assembly": {
+    "register_online_audio": {
+      "offset": 44707156,
+      "instructions": [
+        "stp x29,x30,[sp,#-32]!",
+        "stp x19,x20,[sp,#16]",
+        "mov x29,sp",
+        "mov x19,x0",
+        "bl 0x49d6528",
+        "mov x0,x19",
+        "mov w1,#0x173",
+        "adr x2,local_sso",
+        "bl 0x49d6528",
+        "ldp x19,x20,[sp,#16]",
+        "ldp x29,x30,[sp],#32",
+        "ret",
+        "local_sso:"
+      ],
+      "tail_hex": "6f6e6c696e655f617564696f5f656e61626c656400000014"
+    }
+  }
+}
