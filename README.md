@@ -2,7 +2,7 @@
 
 Minecraft 基岩版 iOS JSON UI 设置功能补丁工具。通过一个入口选择需要的功能，自动组合原生补丁与配套资源包，支持后续改选和撤销，便于按模块维护。
 
-**当前为实验工具。**整合版本为 **1.1.0-test2**，新增本次提供的 iOS ARM64 构建适配，并保留此前 26.70.24 后端。结构检查通过与离线验证不代表游戏内功能已验证，也不代表支持相同版本号下的所有构建。
+**当前为实验工具。**整合版本为 **1.2.0-test1**，新增本次提供的 iOS ARM64 构建适配，并保留此前 26.70.24 后端。结构检查通过与离线验证不代表游戏内功能已验证，也不代表支持相同版本号下的所有构建。
 
 ## 可选模块
 
@@ -18,7 +18,19 @@ Minecraft 基岩版 iOS JSON UI 设置功能补丁工具。通过一个入口选
 
 本项目不包含关闭 Ore UI 的功能，也不会替你切换到 JSON UI。
 
-## 本次新增适配
+## IPA 内置写入（新增）
+
+将原始 IPA 拖入同一个入口，选好模块后，默认输出 **`Minecraft_JSONUI.ipa`**：其中已同时替换主程序并内置所选 JSON UI，无须再导入 `.mcpack`。生成后需要重新签名，并停用此前这些功能的外部测试资源包。全部操作在本机执行，不需要上传 IPA。
+
+资源处理沿用用户提供的 `IPAJsonUI-Windows.zip` 内 Python 源码的实现方式：读取版本 1 的 brarchive，按资源虚拟路径定位，只重建改过的归档；已有普通文件副本同步修改，新增文件优先进入对应目录的现有归档。其它 ZIP 成员保留解压后的内容和属性，外层 ZIP 会重新压缩并检查 CRC。
+
+内置模式不整页替换旧 UI：在线音频只插入对应控件；世界类型只修改目标选择项；路径点修改控件引用并增加定义；`_ui_defs.json` 合并原有注册。未修改文件保持原始字节；修改过的 JSON/JSONC 会重新序列化，注释与排版不保留。二进制资源保持原样，不转换 MCB。不覆盖内置包的 manifest。
+
+**改选 IPA 模块时，重新提供原始 IPA。**当前版本不撤销内置资源；生成过的 IPA 带有构建标记，重新输入时会提示使用原始 IPA，避免残留模块。`UNDO.json` 仍只管理单独输出的 `minecraftpe`，不负责 IPA 资源回退。
+
+通过 `--ui-mode pack` 可保留旧的“主程序 + 外部资源包”输出方式；`--target-pack` 可指定目标内置包，默认 `vanilla`。缺少预期文件或控件、未知归档版本、重复键等情况会停止，不提交半成品。归档处理不会扩大主程序的版本适配范围。
+
+## 原生构建适配
 
 新增构建 UUID：`D384CA96-830E-3BC0-B874-99E2FA436FB6`，文件长度 `343480224` 字节；原始 SHA256：
 
@@ -37,7 +49,7 @@ Minecraft 基岩版 iOS JSON UI 设置功能补丁工具。通过一个入口选
 
 已使用 1.1.0-test1 的用户可将旧输出与对应的 `UNDO.json` 一起保留，再用新版入口重新选择，工具会先还原基底。缺少记录时请使用原始主程序。
 
-使用原始主程序测试；本次构建已有 Stage8/Stage9 等独立补丁的输入不在新配置的可叠加名单内。新整合工具自己的模块可互相叠加、改选和撤销。配套 UI 沿用现有定义，尚未取得本次构建的原始 UI 资源进行逐项比对。
+使用原始主程序测试；本次构建已有 Stage8/Stage9 等独立补丁的输入不在新配置的可叠加名单内。新整合工具自己的模块可互相叠加、改选和撤销。外部资源包仍使用现有定义；IPA 内置模式会读取输入包体中的 UI，只合并所选控件。尚未用本次真实新版 IPA 完成设备验证。
 
 
 ## 下载与使用
@@ -49,18 +61,22 @@ Minecraft 基岩版 iOS JSON UI 设置功能补丁工具。通过一个入口选
 
 | 输出 | 用途 |
 |---|---|
-| `minecraftpe` | 用于替换应用主程序，之后自行重新签名 |
-| `JSON_UI_Selected.mcpack` | 按选中功能生成的整合资源包；仅选极限模式时不生成 |
+| `Minecraft_JSONUI.ipa` | IPA 输入时默认生成，已内置原生补丁和 UI；需要重新签名 |
+| `IPA_BUILD.json` | IPA 的输入/输出哈希、改动成员和 UI 文件清单 |
+| `minecraftpe` | 单独主程序输出，用于手动替换及其 UNDO 操作 |
+| `JSON_UI_Selected.mcpack` | 主程序输入或 `--ui-mode pack` 时生成；仅选极限模式时不生成 |
 | `UNDO.json` | 与本次输出保持在一起，后续改选和恢复需要它 |
 | `结果说明.txt` | 本次选择与安装说明 |
 
-导入新生成的资源包时，停用旧的相关测试资源包，再启用本次整合包，避免相同界面互相覆盖。IPA 输入只提取主程序，不重新生成或签名 IPA。
+导入新生成的资源包时，停用旧的相关测试资源包，再启用本次整合包，避免相同界面互相覆盖。IPA 输入默认生成内置修改的新 IPA，工具不自动签名。
 
 首次使用推荐提供原始、可分析的主程序。未知旧补丁组合或不匹配构建会被原有后端拒绝，工具不会跳过这些检查。
 
 ## 命令行
 
 ```sh
+python3 JsonUI_Patcher.py Original.ipa --select all --output IPA_Result
+python3 JsonUI_Patcher.py Original.ipa --select 1,2,5 --ui-mode pack --output External_Result
 python3 JsonUI_Patcher.py minecraftpe --select 1,2,5 --output Result_A
 python3 JsonUI_Patcher.py Result_A/minecraftpe --select all --output Result_B
 python3 JsonUI_Patcher.py Result_B/minecraftpe --remove waypoints --output Result_C
@@ -69,7 +85,7 @@ python3 JsonUI_Patcher.py Result_B/minecraftpe --restore --output Restored
 
 Windows 可将 `python3` 替换为 `py -3`。输入 `--list` 查看选项。
 
-已有整合输出可以再次拖入入口重新选择功能；工具根据同目录的 `UNDO.json` 还原输入基底后重新生成。记录不在同一目录时，用 `--manifest "对应的UNDO.json"` 指定。重新签名或其它修改可能造成哈希不匹配，届时应回到保留的原始输入生成。
+已有整合主程序输出（`minecraftpe`）可以再次拖入入口重新选择功能；工具根据同目录的 `UNDO.json` 还原输入基底后重新生成。记录不在同一目录时，用 `--manifest "对应的UNDO.json"` 指定。重新签名或其它修改可能造成哈希不匹配，届时应回到保留的原始输入生成。
 
 ## 模块维护
 
@@ -100,6 +116,8 @@ Windows 可将 `python3` 替换为 `py -3`。输入 `--list` 查看选项。
 ```sh
 python3 -m unittest discover -s tests -v
 ```
+
+新增 IPA 流程已在合成测试包中检查归档往返、共享内容/二进制条目、普通文件镜像、32 种 UI 选择、原有定义保留、主程序与 UI 同时写入、输出 CRC、原包不变、失败不提交和禁止重复使用已生成 IPA。真实新版 IPA 仍待本地测试。
 
 新增构建已检查 16 种原生模块组合的归一化、ARM64 回调执行、ASLR、元数据与静态引用、全选改选及完整恢复。ARM64 测试截获部分原生服务调用，不等价于在 iOS 运行。开发者可安装 `unicorn` 执行可选模拟测试；设置 `MCPE_TEST_INPUT` 为原始主程序路径可执行构建审计。工具本身仍无需 pip 依赖。
 

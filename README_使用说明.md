@@ -1,4 +1,4 @@
-# iOS JSON UI 模块工具 1.1.0-test2
+# iOS JSON UI 模块工具 1.2.0-test1
 
 以后保留这一份工具目录即可，只有一个入口：`启动工具.bat`（也可以运行 `JsonUI_Patcher.py`）。不包含关闭 Ore UI 的脚本或选项。
 
@@ -19,14 +19,27 @@
 ## 使用
 
 1. 电脑安装 Python 3.8 或更新版本，无须 pip 依赖。完整解压工具，保留 `core`、`modules` 和 `profiles`。
-2. 将**原始、可分析的** `minecraftpe` 或 IPA 拖到 `启动工具.bat`；也可以双击启动后输入路径。IPA 只提取主程序，不重新生成或签名 IPA。
+2. 将**原始、可分析的** `minecraftpe` 或 IPA 拖到 `启动工具.bat`；也可以双击启动后输入路径。IPA 输入默认生成内置原生补丁与 JSON UI 的新 IPA；不自动签名。
 3. 输入所选编号，例如 `1,2,5`，或输入 `all` 全选。不需要自己决定应用顺序。
 4. 等待结构检查。成功后只出现一个 `JSONUI_Output` 结果目录，原输入不覆盖。再次运行会使用 `JSONUI_Output_2` 等新目录；也可以用 `--output` 指定新目录（显式指定的已有目录不会覆盖）。
-5. 用结果目录里的 `minecraftpe` 替换应用主程序，按原来的方法重新签名。若生成了 `JSON_UI_Selected.mcpack`，导入它，并**停用旧的这些功能测试资源包，仅启用本次整合包**。仅选极限模式时不生成额外界面包，使用原本 JSON UI。
+5. IPA 输入时，将结果中的 `Minecraft_JSONUI.ipa` 重新签名后安装，无须导入 mcpack，并停用旧的相关外部测试包。单独主程序输入时，用结果目录里的 `minecraftpe` 替换应用主程序，按原来的方法重新签名。若生成了 `JSON_UI_Selected.mcpack`，导入它，并**停用旧的这些功能测试资源包，仅启用本次整合包**。仅选极限模式时不生成额外界面包，使用原本 JSON UI。
 
-输入 `none` 可在已有整合输出上清除本工具模块；直接对原版使用 `none` 只会复制原文件。
+输入 `none` 可在已有整合主程序输出上清除本工具模块；原始 IPA 选择 none 会重新打包未加功能的基底并附构建标记。
 
-## 后续改选、移除和恢复
+## IPA 内置输出与改选
+
+此功能移植自用户提供的 IPAJsonUI 工具源码，不依赖其 EXE。自动读写版本 1 的 brarchive；只合并所选 UI 控件，保留其它定义，合并原有注册表。已有普通副本同步修改，新增文件写入现有同目录归档或作为普通文件。修改过的 JSON 会重新序列化，注释和排版不保留。其它成员保留解压后内容；外层 ZIP 重压并检查 CRC。
+
+输出 `Minecraft_JSONUI.ipa` 和 `IPA_BUILD.json`，需重新签名。当前 IPA 内置流程改选须重新提供原始 IPA；生成过的 IPA 会拒绝再次作为输入，避免资源残留。保留原 IPA 用于恢复。配套 `minecraftpe` 和 `UNDO.json` 只管理主程序，不撤销 IPA 内的 UI。
+
+```bat
+py -3 JsonUI_Patcher.py Original.ipa --select all --output IPA_Result
+py -3 JsonUI_Patcher.py Original.ipa --select 1,2,5 --ui-mode pack --output External_Result
+```
+
+`--ui-mode pack` 使用旧输出方式；`--target-pack vanilla` 指定内置目标包。所有处理都在本地完成，不用上传大 IPA。尚未用真实新版包体完成设备验证。
+
+## 主程序后续改选、移除和恢复
 
 保留结果中的 `UNDO.json`，与本次输出 `minecraftpe` 放在一起。下次把这份输出主程序再次拖入工具，就能重新选择整套功能。工具会先按记录还原最初输入基底，再按新选择应用，不会在已有补丁上反复叠加。
 

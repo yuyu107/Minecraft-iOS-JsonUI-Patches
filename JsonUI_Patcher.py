@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT/'core'))
 from profile_patch import try_apply
+from ipa_resources import IPA
+from embedded_ui import merge_ui
 FEATURES = [('hardcore', '极限模式'), ('audio', '在线音频'),
             ('flat', '超平坦预设选择'), ('old', '旧版世界选择'), ('waypoints', '玩家路径点')]
 ORDER = ['hardcore', 'audio', 'worldtypes', 'waypoints']
@@ -83,8 +85,8 @@ def build_pack(features, output):
         'name':'JSON UI 整合 · '+(' / '.join(dict(FEATURES)[f] for f in features) or '无界面模块'),
         'description':'由 iOS JSON UI 模块工具生成；停用旧测试包，保留本包。',
         'uuid':str(uuid.uuid5(uuid.NAMESPACE_URL, 'jsonui-suite/header/'+seed)),
-        'version':[1,1,0], 'min_engine_version':[1,21,0]},
-        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,1,0]}]}
+        'version':[1,2,0], 'min_engine_version':[1,21,0]},
+        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,2,0]}]}
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items(): z.writestr(name, json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
@@ -163,10 +165,19 @@ def extract_input(source, dest):
         os.chmod(dest,0o755)
         return entries[0]
 
-def run(source, features, output, previous=None, remove=None, restore=False):
+def run(source, features, output, previous=None, remove=None, restore=False, ui_mode='auto', target_pack='vanilla'):
     source=Path(source).resolve(); output=Path(output).resolve()
     if not source.is_file(): raise ValueError('输入文件不存在')
     if output.exists(): raise ValueError('输出目录已存在，请更换目录或移走旧结果')
+    embedded = ui_mode == 'embedded' or (ui_mode == 'auto' and source.suffix.lower() == '.ipa')
+    if embedded and source.suffix.lower() != '.ipa':
+        raise ValueError('包体内置模式需要 IPA 输入；主程序输入请使用 --ui-mode pack')
+    if source.suffix.lower() == '.ipa':
+        with zipfile.ZipFile(source) as check:
+            if 'JSONUI_PATCH_INFO.json' in check.namelist():
+                raise ValueError('这是已经内置修改的 IPA。改选请重新提供原始 IPA；主程序可使用配套 UNDO.json 改选。')
+        if previous or remove is not None or restore:
+            raise ValueError('IPA 改选请使用原始 IPA 重新选择模块；--manifest/--remove/--restore 用于输出的 minecraftpe。')
     if previous is None and source.suffix.lower() != '.ipa':
         auto=source.parent/'UNDO.json'
         if auto.is_file() and read_json(auto).get('schema') == SCHEMA: previous=auto
@@ -196,18 +207,39 @@ def run(source, features, output, previous=None, remove=None, restore=False):
                     current.unlink(); current=nxt
             shutil.move(str(current),str(result_dir/'minecraftpe'))
             out_sha=digest(result_dir/'minecraftpe')
-            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.1.0-test2','source':source.name,
+            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.2.0-test1','source':source.name,
                 'source_ipa_entry':entry,'base_sha256':base_sha,'output_sha256':out_sha,
                 'features':features,'modules':records,'ios_runtime_tested':False})
             if any(f != 'hardcore' for f in features): build_pack(features,result_dir/'JSON_UI_Selected.mcpack')
+            if embedded:
+                print('正在将所选 UI 合并进 IPA，并重建修改过的 brarchive…',flush=True)
+                assets={}
+                pack_path=result_dir/'JSON_UI_Selected.mcpack'
+                if pack_path.exists():
+                    with zipfile.ZipFile(pack_path) as pack_zip:
+                        assets={n:json.loads(pack_zip.read(n)) for n in pack_zip.namelist() if n.startswith('ui/')}
+                package=IPA(source,print,ui_only=True)
+                ui_files=merge_ui(package,features,assets,target_pack)
+                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.2.0-test1',
+                        'source_sha256':digest(source),'features':features,'target_pack':target_pack,
+                        'ui_files':ui_files,'requires_resigning':True,'ios_runtime_tested':False}
+                stamp=json.dumps(report,ensure_ascii=False,indent=2).encode('utf-8')
+                changed=package.save(result_dir/'Minecraft_JSONUI.ipa',print,result_dir/'minecraftpe',stamp)
+                report.update(output_sha256=digest(result_dir/'Minecraft_JSONUI.ipa'),changed_zip_entries=changed)
+                write_json(result_dir/'IPA_BUILD.json',report)
+                if pack_path.exists(): pack_path.unlink()
             names='、'.join(dict(FEATURES)[f] for f in features) or '无（已恢复输入基底）'
             (result_dir/'结果说明.txt').write_text('已选模块：'+names+'\n\nminecraftpe：替换应用主程序后重新签名。\nJSON_UI_Selected.mcpack：若有此文件，停用旧测试资源包，启用本次生成的包。\nUNDO.json：保持与本次 minecraftpe 同目录，后续改选模块或回退需要它。\n仅完成脚本与离线检查，不代表游戏内功能已验证。\n',encoding='utf-8-sig')
+            if embedded:
+                (result_dir/'结果说明.txt').write_text('已选模块：'+names+'\n\nMinecraft_JSONUI.ipa：已内置原生补丁与所选 UI 修改，需要重新签名后安装。停用此前相关外部测试资源包。\nIPA_BUILD.json：包体修改记录。\n改选包体模块：再次提供原始 IPA 并重新选择。保留原 IPA 可恢复原包体。\nminecraftpe 与 UNDO.json：单独主程序输出及其撤销记录，不用于撤销 IPA 资源。\n只对选中的控件合并修改，其余 UI 定义保留；修改过的 JSON 会重新序列化。\n尚未经过设备安装和运行验证。\n',encoding='utf-8-sig')
             output.mkdir()
             try:
                 for p in result_dir.iterdir(): shutil.move(str(p),str(output/p.name))
             except Exception:
                 shutil.rmtree(output); raise
-        except Exception:
+        except Exception as error:
+            with logpath.open('a',encoding='utf-8') as log:
+                log.write('失败：'+str(error)+'\n')
             if logpath.exists(): shutil.copyfile(logpath,output.parent/(output.name+'_失败日志.txt'))
             raise
     print('完成：'+str(output),flush=True)
@@ -217,6 +249,8 @@ def main():
     parser=argparse.ArgumentParser(description='iOS JSON UI 模块工具（不含关闭 Ore UI）')
     parser.add_argument('input',nargs='?'); parser.add_argument('--select',help='1,2,3,4,5 / all / none')
     parser.add_argument('--output',help='新输出目录'); parser.add_argument('--manifest',help='已有输出的 UNDO.json')
+    parser.add_argument('--ui-mode',choices=['auto','embedded','pack'],default='auto',help='IPA 默认内置写入；pack 仅生成主程序及外部资源包')
+    parser.add_argument('--target-pack',default='vanilla',help='内置 UI 的目标资源包，默认 vanilla')
     group=parser.add_mutually_exclusive_group(); group.add_argument('--remove',help='从已有整合输出移除指定模块'); group.add_argument('--restore',action='store_true')
     parser.add_argument('--list',action='store_true'); args=parser.parse_args()
     try:
@@ -241,7 +275,7 @@ def main():
             while dest.exists():
                 dest=parent/('JSONUI_Output_'+str(index)); index+=1
             output=str(dest)
-        run(source,features,output,previous=args.manifest,remove=parse_features(args.remove) if args.remove is not None else None,restore=args.restore)
+        run(source,features,output,previous=args.manifest,remove=parse_features(args.remove) if args.remove is not None else None,restore=args.restore,ui_mode=args.ui_mode,target_pack=args.target_pack)
         return 0
     except (OSError,ValueError,KeyError,zipfile.BadZipFile) as e:
         print('停止：'+str(e),file=sys.stderr); return 3

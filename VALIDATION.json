@@ -1,5 +1,5 @@
 {
-  "tool": "iOS JSON UI Modular 1.1.0-test2",
+  "tool": "iOS JSON UI Modular 1.2.0-test1",
   "build_uuid": "D384CA96-830E-3BC0-B874-99E2FA436FB6",
   "base_size": 343480224,
   "base_sha256": "9cd2ac4e7a3da2a9dc15ccec8c878db587adce451d1ec047f911e8b532e9c124",
@@ -51,5 +51,30 @@
   },
   "upgrade_from_test1_with_undo_exact": true,
   "other_module_changes_unchanged": true,
-  "test_methods_passed": 11
+  "test_methods_passed": 14,
+  "ipa_embedding": {
+    "source": "user supplied IPAJsonUI-Windows.zip / ipa_json_ui.py",
+    "brarchive_version": 1,
+    "synthetic_ipa_tested": true,
+    "real_new_version_ipa_tested": false,
+    "ios_runtime_tested": false,
+    "ui_selections_checked": 32,
+    "preserves_unmodified_entry_bytes": true,
+    "preserves_zip_entry_attributes": true,
+    "edited_json_comments_preserved": false,
+    "zip_crc_checked": true,
+    "native_backend_mocked_in_synthetic_ipa_test": true,
+    "ipa_reconfiguration": "rerun from original IPA; built IPA rejected",
+    "checks": [
+      "shared archive payloads and empty entries",
+      "binary members preserved",
+      "archive and loose mirrors synchronized",
+      "targeted merge retains unknown controls and original ui_defs",
+      "native executable and UI written together",
+      "output overwrite rejected",
+      "failed UI merge leaves no result directory",
+      "external mcpack mode retained"
+    ]
+  },
+  "test_methods_skipped_without_original_input": 2
 }
