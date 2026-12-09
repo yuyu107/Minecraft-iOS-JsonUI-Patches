@@ -6,14 +6,20 @@
     {
       "name": "ore_native_setter_adapter",
       "offset": 44707028,
-      "before": "82ab559781ab559780ab55977fab55977eab55977dab55977cab55977bab55977aab559779ab559778ab559777ab559776ab559775ab559774ab5597",
-      "after": "fd7bbba9fd030091080440f9099545f90ac12c913f0100f14901899ae8830091090900f9e80f00f9e0430091210040396f335e94fd7bc5a8c0035fd6"
+      "before": "82ab559781ab559780ab55977fab55977eab55977dab55977cab55977bab55977aab559779ab559778ab559777ab559776ab559775ab559774ab559773ab559772ab559771ab559770ab5597",
+      "after": "080440f908f947b908020034fd7bbba9fd030091080440f9099545f90ac12c913f0100f14901899ae8830091090900f9e80f00f9e0430091210040396c335e94fd7bc5a8c0035fd6c0035fd6"
+    },
+    {
+      "name": "pregame_toggle_enabled",
+      "offset": 44707124,
+      "before": "6aab559769ab559768ab559767ab559766ab5597",
+      "after": "080440f908f947b91f010071e0079f1ac0035fd6"
     },
     {
       "name": "enable_json_toggle",
       "offset": 76228468,
       "before": "00008052",
-      "after": "20008052"
+      "after": "70c18717"
     },
     {
       "name": "setter_adapter_entry",
@@ -23,9 +29,23 @@
     }
   ],
   "assembly": {
+    "pregame_toggle_enabled": {
+      "offset": 44707124,
+      "instructions": [
+        "ldr x8,[x0,#8]",
+        "ldr w8,[x8,#0x7f8]",
+        "cmp w8,#0",
+        "cset w0,ne",
+        "ret"
+      ],
+      "tail_hex": ""
+    },
     "ore_native_setter_adapter": {
       "offset": 44707028,
       "instructions": [
+        "ldr x8,[x0,#8]",
+        "ldr w8,[x8,#0x7f8]",
+        "cbz w8,in_game_return",
         "stp x29,x30,[sp,#-80]!",
         "mov x29,sp",
         "ldr x8,[x0,#8]",
@@ -40,6 +60,8 @@
         "ldrb w1,[x1]",
         "bl 0x422fac0",
         "ldp x29,x30,[sp],#80",
+        "ret",
+        "in_game_return:",
         "ret"
       ],
       "tail_hex": ""

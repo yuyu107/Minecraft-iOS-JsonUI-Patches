@@ -110,6 +110,26 @@ class ExecutionTests(unittest.TestCase):
                         self.assertEqual(events,[('observer',enabled),('change',4)]+([('change',11),('change',11)] if enabled else []))
                         self.assertEqual(self.call(0x48b2860),enabled)
 
+    def test_hardcore_disabled_and_setter_ignored_in_game(self):
+        for slide in (0,0x1234000):
+            for pointer in (True,False):
+                for mode in (0,1,3):
+                    for value in (0,1):
+                        with self.subTest(slide=slide,pointer=pointer,mode=mode,value=value):
+                            self.machine(slide);data=self.context(pointer,mode)
+                            self.assertEqual(self.call(0x48b2774),int(mode!=0))
+                            if mode!=0:continue
+                            self.put(data+0x395,bytes([1-value]))
+                            self.put(data+0x470,b'\1\1')
+                            self.put(0x500000,bytes([value]))
+                            before=bytes(self.uc.mem_read(data,0x2000))
+                            events=[]
+                            self.service(0x422fac0,lambda:events.append('ore_setter'))
+                            self.call(0x48b2960)
+                            self.assertEqual(events,[])
+                            self.assertEqual(bytes(self.uc.mem_read(data,0x2000)),before)
+                            self.assertEqual(self.call(0x48b2860),1-value)
+
     def test_audio_preserves_original_and_registers_option(self):
         for slide in (0,0x1234000):
             self.machine(slide);events=[]
