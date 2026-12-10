@@ -240,7 +240,7 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
                     current.unlink(); current=nxt
             shutil.move(str(current),str(result_dir/'minecraftpe'))
             out_sha=digest(result_dir/'minecraftpe')
-            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.3.0-test1','source':source.name,
+            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.3.1-test1','source':source.name,
                 'source_ipa_entry':entry,'base_sha256':base_sha,'output_sha256':out_sha,
                 'features':features,'modules':records,'ios_runtime_tested':False})
             if any(f != 'hardcore' for f in features): build_pack(features,result_dir/'JSON_UI_Selected.mcpack')
@@ -253,7 +253,7 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
                         assets={n:json.loads(pack_zip.read(n)) for n in pack_zip.namelist() if n.startswith('ui/')}
                 package=IPA(source,print,ui_only=True)
                 ui_files=merge_ui(package,features,assets,target_pack)
-                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.3.0-test1',
+                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.3.1-test1',
                         'source_sha256':digest(source),'features':features,'target_pack':target_pack,
                         'ui_files':ui_files,'requires_resigning':True,'ios_runtime_tested':False}
                 stamp=json.dumps(report,ensure_ascii=False,indent=2).encode('utf-8')

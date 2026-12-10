@@ -194,8 +194,18 @@ class ExecutionTests(unittest.TestCase):
                         self.u64(data+0xb8,0x500100);self.u64(data+0xc0,0x500df0)
                         self.put(0x500d39,b'\2');self.u32(0x500d40,2)
                         self.u32(0x500000,value)
+                        self.u64(0x3107c8,0x500800)
                         self.service(0x47d8730,lambda:self.uc.reg_write(UC_ARM64_REG_X0,locked))
-                        self.service(0x48b4548,lambda:events.append('original'))
+                        self.service(0x48b41f8,lambda:self.uc.reg_write(UC_ARM64_REG_X0,1-locked))
+                        def dispatch():
+                            self.assertEqual(self.reg(0),0x500800)
+                            self.assertEqual(self.reg(2),0)
+                            address,size,capacity=struct.unpack('<QQQ',self.uc.mem_read(self.reg(1),24))
+                            self.assertTrue(capacity>>63)
+                            command=bytes(self.uc.mem_read(address,size)).decode()
+                            self.assertEqual(command,'/gamerule playerwaypoints '+('everyone' if value else 'off'))
+                            events.append(('command',value))
+                        self.service(0x48076ac,dispatch)
                         def integer_set():
                             self.assertEqual(self.reg(0),data+0xa0)
                             self.assertEqual(self.reg(1),0x500d38)
@@ -204,7 +214,28 @@ class ExecutionTests(unittest.TestCase):
                             events.append(value);self.u32(0x500d3c,value)
                         self.service(0x7c10bb8,integer_set)
                         self.call(self.block('waypoints','pregame_setter'))
-                        expected=[] if value>1 else (['original'] if mode==0 else ([] if locked else [value]))
+                        expected=[] if value>1 or locked else ([('command',value)] if mode==0 else [value])
                         self.assertEqual(events,expected)
 
+    def test_waypoints_live_changes_do_not_write_offline_data(self):
+        for slide in (0,0x1234000):
+            for value in (0,1):
+                self.machine(slide);data=self.context(True,0)
+                self.u64(0x3107c8,0x500800);self.u32(0x500000,value)
+                before=bytes(self.uc.mem_read(data,0x2000));commands=[]
+                self.service(0x48b41f8,lambda:self.uc.reg_write(UC_ARM64_REG_X0,1))
+                def dispatch():
+                    address,length=struct.unpack('<QQ',self.uc.mem_read(self.reg(1),16))
+                    commands.append(bytes(self.uc.mem_read(address,length)))
+                self.service(0x48076ac,dispatch)
+                self.call(self.block('waypoints','pregame_setter'))
+                self.assertEqual(len(commands),1)
+                self.assertEqual(bytes(self.uc.mem_read(data,0x2000)),before)
+                self.assertEqual(self.call(self.block('waypoints','pregame_enabled')),1)
+                self.service(0x48b41f8,lambda:self.uc.reg_write(UC_ARM64_REG_X0,0))
+                self.assertEqual(self.call(self.block('waypoints','pregame_enabled')),0)
+                self.call(self.block('waypoints','pregame_setter'))
+                self.assertEqual(len(commands),1)
+
 if __name__ == '__main__': unittest.main()
+

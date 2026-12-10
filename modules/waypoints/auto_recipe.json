@@ -781,6 +781,85 @@
         }
       ]
     },
+    "0x48076ac": {
+      "size": 432,
+      "sha256": "7f24b4a12b4d136664ceb27a20b92a755beb0c0645a09bbb757d8b0e44421dd9",
+      "anchor_offset": 0,
+      "anchor_hex": "ffc302d1f65708a9f44f09a9fd7b0aa9fd830291f40302aaf30300aa285cc039c800f8372000c03da0039c3c280840f9",
+      "dependencies": [
+        {
+          "sites": [
+            68
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 136,
+            "sha256": "5cd10556b4949b55c66516aa718da0e007bba6b0e5bcbdf7b2982643842fa5b7"
+          }
+        },
+        {
+          "sites": [
+            176,
+            248
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 696,
+            "sha256": "8a8a46e050017396cf32932c9e474a9b7439f0bb9f6b86677eff1ebdb0a83c10"
+          }
+        },
+        {
+          "sites": [
+            368,
+            372,
+            428
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 16,
+            "sha256": "39877b578f909966ce9cf4bc999bf56580e1a8dee1cb3fc07acb5329c1f0a472"
+          }
+        },
+        {
+          "sites": [
+            424
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__Unwind_Resume"
+          }
+        }
+      ]
+    },
+    "0x48b3810": {
+      "size": 8,
+      "sha256": "35a192e065543e70a1a31909e95c62640c2f8d8503a3c70b2fb8ca7acf49177a",
+      "anchor_offset": 0,
+      "anchor_hex": "000440f9",
+      "dependencies": [
+        {
+          "sites": [
+            4
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 992,
+            "sha256": "4b2902fe1e3903cb58c2a99a85a45aefe03eeab3d82ff8979646b0bc85658853"
+          }
+        }
+      ],
+      "binding": {
+        "node": "0x4872604",
+        "site": 11852,
+        "other": 11856,
+        "kind": "page_add",
+        "slot": 48
+      }
+    },
     "0x48b4548": {
       "size": 492,
       "sha256": "91e2884b1bec36fb881695100f3129ade02d71c3ced3c3c0f034823223e75ac0",
@@ -862,32 +941,6 @@
           }
         }
       ]
-    },
-    "0x48b3810": {
-      "size": 8,
-      "sha256": "35a192e065543e70a1a31909e95c62640c2f8d8503a3c70b2fb8ca7acf49177a",
-      "anchor_offset": 0,
-      "anchor_hex": "000440f9",
-      "dependencies": [
-        {
-          "sites": [
-            4
-          ],
-          "target": {
-            "kind": "function",
-            "entry": 0,
-            "size": 992,
-            "sha256": "4b2902fe1e3903cb58c2a99a85a45aefe03eeab3d82ff8979646b0bc85658853"
-          }
-        }
-      ],
-      "binding": {
-        "node": "0x4872604",
-        "site": 11852,
-        "other": 11856,
-        "kind": "page_add",
-        "slot": 48
-      }
     }
   },
   "addresses": {
@@ -901,16 +954,20 @@
       "kind": "branch",
       "other": null
     },
-    "4371203400": {
-      "node": "0x48b4548",
-      "delta": 0
-    },
     "4370302768": {
       "node": "0x47d8730",
       "delta": 0
     },
+    "4370495148": {
+      "node": "0x48076ac",
+      "delta": 0
+    },
     "4371200016": {
       "node": "0x48b3810",
+      "delta": 0
+    },
+    "4371203400": {
+      "node": "0x48b4548",
       "delta": 0
     }
   },
@@ -967,7 +1024,7 @@
       "name": "pregame_setter",
       "relative": 1424,
       "old_va": 4339675748,
-      "code_hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aaf40301aa350040b9bf060071a8030054080440f908f947b9e802003420000094000300b4f60300aa015c40f921e03091c0820291e203152a42005fb24300805204008052e5031faae6031faae7031faaff1b00f9e8c300913ab64595e01b40f9000100b4080040f9080540f900013fd604000014e00313aae10314aa95447894f55b42a9f35341a9fd7bc4a8c0035fd6",
+      "code_hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aaf40301aa350040b9bf060071a8030054080440f908f947b9e802003420000094000300b4f60300aa015c40f921e03091c0820291e203152a42005fb24300805204008052e5031faae6031faae7031faaff1b00f9e8c300913ab64595e01b40f9000100b4080040f9080540f900013fd604000014e00313aae10314aa78000094f55b42a9f35341a9fd7bc4a8c0035fd6",
       "tail_hex": ""
     },
     {
@@ -976,6 +1033,13 @@
       "old_va": 4339675924,
       "code_hex": "fd7bbea9f35301a9fd030091130440f968fa47b9a802003460e643f900d5749440020037689645f969c22c911f0100f13401889a88a64ba9880100b40ac133913f010aeb230100540ae570395f090071c10000540a414cb95f09007161000054e00314aa02000014e0031faaf35341a9fd7bc2a8c0035fd6",
       "tail_hex": ""
+    },
+    {
+      "name": "in_game_command_setter",
+      "relative": 2048,
+      "old_va": 4339676372,
+      "code_hex": "fd7bbca9f35301a9fd030091f30300aa340040b99f0600712802005442437894e0010034280200109400003408790091490480d202000014a90380d2e82702a90a00f0d2ea1b00f9680640f900e543f9e18300910200805260907594f35341a9fd7bc4a8c0035fd6",
+      "tail_hex": "2f67616d6572756c6520706c61796572776179706f696e7473206f6666002f67616d6572756c6520706c61796572776179706f696e74732065766572796f6e6500"
     }
   ],
   "ios_runtime_tested": false
