@@ -7,6 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = 4 * 1024 * 1024
+_automatic = None
+
+def set_automatic(profile=None):
+    global _automatic
+    _automatic = profile
 
 def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
@@ -43,6 +48,9 @@ def identify(source):
             if Path(source).stat().st_size != profile['size']:
                 raise ValueError('已知构建的文件长度不匹配')
             return profile
+    if _automatic is not None and _automatic['uuid'].replace('-','').lower() in uuids:
+        if Path(source).stat().st_size != _automatic['size']:raise ValueError('自动识别输入大小改变')
+        return _automatic
     return None
 
 def digest(source, overlays=(), reverse=False):
@@ -71,12 +79,14 @@ def validate_changes(changes, size):
         end = start + len(before)
 
 def plan(source, module, profile):
-    configs = {}
-    for name in profile['modules']:
-        config = read_json(ROOT / 'modules' / name / 'profiles' / (profile['id']+'.json'))
-        if config['profile'] != profile['id'] or config['module'] != name:
-            raise ValueError('模块构建配置不一致')
-        configs[name] = config
+    configs = profile.get('_configs',{})
+    if not configs:
+        configs = {}
+        for name in profile['modules']:
+            config = read_json(ROOT / 'modules' / name / 'profiles' / (profile['id']+'.json'))
+            if config['profile'] != profile['id'] or config['module'] != name:
+                raise ValueError('模块构建配置不一致')
+            configs[name] = config
     changes = [c for config in configs.values() for c in config['changes']]
     validate_changes(changes, profile['size'])
     active, normalized = [], []
@@ -131,6 +141,7 @@ def try_apply(module, source, output):
             raise ValueError('输出出现未声明的字节修改')
         undo.write_text(json.dumps({'schema':'jsonui-profile-module-v1', 'profile':profile['id'],
             'input_sha256':before, 'output_sha256':expected, 'changes':changes,
+            'automatic':profile.get('automatic',False),
             'already_active':active, 'ios_runtime_tested':False}, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     except Exception:
         output.unlink(missing_ok=True)
@@ -138,3 +149,4 @@ def try_apply(module, source, output):
         raise
     print('构建 '+profile['id']+'：'+module+' 已校验；待游戏内验证。', flush=True)
     return True
+

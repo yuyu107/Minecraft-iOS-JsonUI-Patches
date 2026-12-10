@@ -15,7 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT/'core'))
-from profile_patch import try_apply
+from profile_patch import try_apply, identify, set_automatic, plan as validate_profile
+from auto_adapt import prepare as prepare_automatic
 from ipa_resources import IPA
 from embedded_ui import merge_ui
 FEATURES = [('hardcore', '极限模式'), ('audio', '在线音频'),
@@ -85,8 +86,8 @@ def build_pack(features, output):
         'name':'JSON UI 整合 · '+(' / '.join(dict(FEATURES)[f] for f in features) or '无界面模块'),
         'description':'由 iOS JSON UI 模块工具生成；停用旧测试包，保留本包。',
         'uuid':str(uuid.uuid5(uuid.NAMESPACE_URL, 'jsonui-suite/header/'+seed)),
-        'version':[1,2,0], 'min_engine_version':[1,21,0]},
-        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,2,0]}]}
+        'version':[1,3,0], 'min_engine_version':[1,21,0]},
+        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,3,0]}]}
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items(): z.writestr(name, json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
@@ -151,7 +152,11 @@ def invoke_backend(module, source, output, log):
             if expected != b.read(len(old)): raise ValueError('模块出现未声明的修改')
             pos += len(old)
     record_out = {'id':module, 'changes':changes, 'backend_sha256':digest(backend)}
-    if record.get('profile'):
+    if record.get('automatic'):
+        record_out.update(profile=record['profile'],automatic=True,
+                          engine_sha256=digest(ROOT/'core/auto_adapt.py'),
+                          recipe_sha256=digest(ROOT/'modules'/module/'auto_recipe.json'))
+    elif record.get('profile'):
         record_out.update(profile=record['profile'], engine_sha256=digest(ROOT/'core/profile_patch.py'),
                           profile_sha256=digest(ROOT/'modules'/module/'profiles'/(record['profile']+'.json')))
     return record_out
@@ -165,7 +170,8 @@ def extract_input(source, dest):
         os.chmod(dest,0o755)
         return entries[0]
 
-def run(source, features, output, previous=None, remove=None, restore=False, ui_mode='auto', target_pack='vanilla'):
+def run(source, features, output, previous=None, remove=None, restore=False, ui_mode='auto', target_pack='vanilla', auto_adapt=True, probe_only=False):
+    set_automatic()
     source=Path(source).resolve(); output=Path(output).resolve()
     if not source.is_file(): raise ValueError('输入文件不存在')
     if output.exists(): raise ValueError('输出目录已存在，请更换目录或移走旧结果')
@@ -197,6 +203,33 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
         result_dir=work/'result'; result_dir.mkdir()
         logpath=work/'backend.log'
         try:
+            audit=None
+            selected=modules_for(features)
+            # Preserve the established legacy backend for its known original.
+            legacy='5818a8af4a924831548adc097bbacd137b13c2d3fa47286a463b0244ce708353'
+            if selected and auto_adapt and current.stat().st_size>32 and identify(current) is None and base_sha!=legacy:
+                try:
+                    automatic,audit=prepare_automatic(current,selected)
+                    set_automatic(automatic)
+                except ValueError as error:
+                    audit={'schema':'jsonui-auto-audit-v1','status':'refused','reason':str(error),
+                           'base_sha256':base_sha,'modules':selected,'ios_runtime_tested':False}
+                    print('自动识别停止：'+str(error),flush=True)
+                    if probe_only:
+                        pass
+                    else:
+                        print('尝试保留的旧后端；其原有检查仍然生效。',flush=True)
+                write_json(result_dir/'AUTO_ADAPT.json',audit)
+            if probe_only:
+                if audit is None:
+                    known=identify(current)
+                    if known:validate_profile(current,known['modules'][0],known)
+                    audit={'schema':'jsonui-auto-audit-v1','status':'known-profile' if known else 'not-probed',
+                           'profile':known['id'] if known else None,'base_sha256':base_sha,
+                           'modules':selected,'ios_runtime_tested':False}
+                output.mkdir();write_json(output/'AUTO_ADAPT.json',audit)
+                print('仅识别完成，未修改主程序：'+str(output),flush=True)
+                return output
             with logpath.open('w',encoding='utf-8') as log:
                 for i,module in enumerate(modules_for(features)):
                     nxt=work/('step'+str(i))
@@ -207,7 +240,7 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
                     current.unlink(); current=nxt
             shutil.move(str(current),str(result_dir/'minecraftpe'))
             out_sha=digest(result_dir/'minecraftpe')
-            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.2.0-test1','source':source.name,
+            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.3.0-test1','source':source.name,
                 'source_ipa_entry':entry,'base_sha256':base_sha,'output_sha256':out_sha,
                 'features':features,'modules':records,'ios_runtime_tested':False})
             if any(f != 'hardcore' for f in features): build_pack(features,result_dir/'JSON_UI_Selected.mcpack')
@@ -220,7 +253,7 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
                         assets={n:json.loads(pack_zip.read(n)) for n in pack_zip.namelist() if n.startswith('ui/')}
                 package=IPA(source,print,ui_only=True)
                 ui_files=merge_ui(package,features,assets,target_pack)
-                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.2.0-test1',
+                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.3.0-test1',
                         'source_sha256':digest(source),'features':features,'target_pack':target_pack,
                         'ui_files':ui_files,'requires_resigning':True,'ios_runtime_tested':False}
                 stamp=json.dumps(report,ensure_ascii=False,indent=2).encode('utf-8')
@@ -238,10 +271,14 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
             except Exception:
                 shutil.rmtree(output); raise
         except Exception as error:
+            if (result_dir/'AUTO_ADAPT.json').exists():
+                shutil.copyfile(result_dir/'AUTO_ADAPT.json',output.parent/(output.name+'_自动识别报告.json'))
             with logpath.open('a',encoding='utf-8') as log:
                 log.write('失败：'+str(error)+'\n')
             if logpath.exists(): shutil.copyfile(logpath,output.parent/(output.name+'_失败日志.txt'))
             raise
+        finally:
+            set_automatic()
     print('完成：'+str(output),flush=True)
     return output
 
@@ -251,6 +288,8 @@ def main():
     parser.add_argument('--output',help='新输出目录'); parser.add_argument('--manifest',help='已有输出的 UNDO.json')
     parser.add_argument('--ui-mode',choices=['auto','embedded','pack'],default='auto',help='IPA 默认内置写入；pack 仅生成主程序及外部资源包')
     parser.add_argument('--target-pack',default='vanilla',help='内置 UI 的目标资源包，默认 vanilla')
+    parser.add_argument('--no-auto-adapt',action='store_true',help='停用未知构建的结构识别，仍保留原有后端')
+    parser.add_argument('--probe-only',action='store_true',help='只生成识别报告，不应用补丁或回包')
     group=parser.add_mutually_exclusive_group(); group.add_argument('--remove',help='从已有整合输出移除指定模块'); group.add_argument('--restore',action='store_true')
     parser.add_argument('--list',action='store_true'); args=parser.parse_args()
     try:
@@ -275,7 +314,8 @@ def main():
             while dest.exists():
                 dest=parent/('JSONUI_Output_'+str(index)); index+=1
             output=str(dest)
-        run(source,features,output,previous=args.manifest,remove=parse_features(args.remove) if args.remove is not None else None,restore=args.restore,ui_mode=args.ui_mode,target_pack=args.target_pack)
+        result=run(source,features,output,previous=args.manifest,remove=parse_features(args.remove) if args.remove is not None else None,restore=args.restore,ui_mode=args.ui_mode,target_pack=args.target_pack,auto_adapt=not args.no_auto_adapt,probe_only=args.probe_only)
+        if args.probe_only and read_json(result/'AUTO_ADAPT.json').get('status')=='refused':return 3
         return 0
     except (OSError,ValueError,KeyError,zipfile.BadZipFile) as e:
         print('停止：'+str(e),file=sys.stderr); return 3
@@ -283,4 +323,5 @@ def main():
         print('\n已取消，输入文件未修改。'); return 130
 
 if __name__=='__main__': sys.exit(main())
+
 

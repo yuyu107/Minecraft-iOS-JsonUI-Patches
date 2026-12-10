@@ -1,0 +1,982 @@
+{
+  "schema": "jsonui-structural-recipe-v1",
+  "module": "waypoints",
+  "reference_sha256": "9cd2ac4e7a3da2a9dc15ccec8c878db587adce451d1ec047f911e8b532e9c124",
+  "old_island_va": 4339674324,
+  "island_span": 3336,
+  "nodes": {
+    "0x47d8730": {
+      "size": 432,
+      "sha256": "b83969d42175848f41c386bcb31888eec6fd7c02559d08b78e9200b9564d48b5",
+      "anchor_offset": 308,
+      "anchor_hex": "f40740f9ff0b00f9f40000b48822009109fd5fc82a0500d10afd0bc8abffff35c90000b4e00313aafd7b43a9f44f42a9",
+      "dependencies": [
+        {
+          "sites": [
+            76,
+            148,
+            244
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 696,
+            "sha256": "8a8a46e050017396cf32932c9e474a9b7439f0bb9f6b86677eff1ebdb0a83c10"
+          }
+        },
+        {
+          "sites": [
+            304,
+            384
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__ZNSt3__119__shared_weak_count14__release_weakEv"
+          }
+        },
+        {
+          "sites": [
+            408
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 16,
+            "sha256": "39877b578f909966ce9cf4bc999bf56580e1a8dee1cb3fc07acb5329c1f0a472"
+          }
+        },
+        {
+          "sites": [
+            420
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 244,
+            "sha256": "bd581c8ce189dbd5ffdce55568afe895eed6daa9a02638872482cd0377f3bb20"
+          }
+        },
+        {
+          "sites": [
+            428
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__Unwind_Resume"
+          }
+        }
+      ]
+    },
+    "0x48cb62c": {
+      "size": 328,
+      "sha256": "363428d53f344c985ffbf2767c4a4e8ee1f97284e1d6cae6e2ab91ac47d48642",
+      "anchor_offset": 0,
+      "anchor_hex": "ff8301d1f65703a9f44f04a9fd7b05a9fd430191330040b9750040b9080440f9090940f9086100913f0100f11401899a",
+      "dependencies": [
+        {
+          "sites": [
+            120
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 136,
+            "sha256": "5cd10556b4949b55c66516aa718da0e007bba6b0e5bcbdf7b2982643842fa5b7"
+          }
+        },
+        {
+          "sites": [
+            188
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 848,
+            "sha256": "12f1b8023e15402712a75f2a53e373fbf5445be0f06910bd8124ddc26bed18ff"
+          }
+        },
+        {
+          "sites": [
+            272,
+            324
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 16,
+            "sha256": "39877b578f909966ce9cf4bc999bf56580e1a8dee1cb3fc07acb5329c1f0a472"
+          }
+        },
+        {
+          "sites": [
+            320
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__Unwind_Resume"
+          }
+        }
+      ]
+    },
+    "0x48b41f8": {
+      "size": 8,
+      "sha256": "35a192e065543e70a1a31909e95c62640c2f8d8503a3c70b2fb8ca7acf49177a",
+      "anchor_offset": 0,
+      "anchor_hex": "000440f9",
+      "dependencies": [
+        {
+          "sites": [
+            4
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 992,
+            "sha256": "4b2902fe1e3903cb58c2a99a85a45aefe03eeab3d82ff8979646b0bc85658853"
+          }
+        }
+      ],
+      "binding": {
+        "node": "0x4872604",
+        "site": 12464,
+        "other": 12468,
+        "kind": "page_add",
+        "slot": 48
+      }
+    },
+    "0x4872604": {
+      "size": 68248,
+      "sha256": "9b91735e5f2ec3be8e85ee0cb5ec387e992f3e93158c096cf283c0037228576a",
+      "anchor_offset": 48172,
+      "anchor_hex": "501200144e120014f40300aae8d352f9884902b4080540f9e00b40910080169100013fd647120014f40300aae04f58f9",
+      "dependencies": [
+        {
+          "sites": [
+            132,
+            312,
+            376,
+            440,
+            516,
+            580,
+            644,
+            708,
+            772,
+            836,
+            1256,
+            9768,
+            27568,
+            27632,
+            27696,
+            43136
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1928,
+            "sha256": "05044d938fd55fd678de4b21fe67aec19b74142f34ac2cb919eab01bc933569b"
+          }
+        },
+        {
+          "sites": [
+            228,
+            928,
+            1044,
+            1168,
+            1348,
+            1464,
+            1580,
+            1696,
+            1812,
+            1928,
+            2044,
+            2160,
+            7316,
+            8356,
+            9860,
+            14492,
+            15688,
+            33916,
+            34016,
+            34116,
+            39504,
+            39604,
+            39704,
+            39804,
+            39904,
+            40004,
+            40104,
+            40204,
+            40304,
+            40404,
+            40504,
+            40604,
+            40704
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1516,
+            "sha256": "71e8d12232032724b2fb264d462766376802797b473f32a7ecafec31c05d6f51"
+          }
+        },
+        {
+          "sites": [
+            472
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 420,
+            "sha256": "de218ff79e9b25a239c406dcb4eda983fafd6130aa45a9838cb78939380c1ecd"
+          }
+        },
+        {
+          "sites": [
+            2556,
+            6264,
+            14040,
+            27152,
+            41464,
+            42212
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 2864,
+            "sha256": "2804404227b9c6db1f841af3a6857fa7318aacbf1436355600fdf1add8034ad3"
+          }
+        },
+        {
+          "sites": [
+            3344,
+            3360,
+            3376,
+            3392,
+            4488,
+            4504,
+            4520,
+            4536,
+            5700,
+            5716,
+            5732,
+            5748,
+            5764,
+            7576,
+            7600,
+            7616,
+            12160,
+            12184,
+            34444,
+            34460,
+            34476
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1100,
+            "sha256": "8aaf837e1ad006ee6725782f2fdaf3642ee05a2caf95b9310dd434d56368b462"
+          }
+        },
+        {
+          "sites": [
+            3888,
+            5028,
+            7016,
+            8056,
+            9020,
+            12592,
+            35448,
+            38268
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 992,
+            "sha256": "c3ebe8dc0123f4ef923d56722b0fd5f1f079d45a1aeb722d291d39decec12667"
+          }
+        },
+        {
+          "sites": [
+            8580,
+            8596,
+            8612,
+            34976,
+            34992,
+            35008,
+            35024
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 928,
+            "sha256": "eb3cfd1b725bd3d8ac67cf855033498a85fab494aeb76ee1f2fd9976b57fae94"
+          }
+        },
+        {
+          "sites": [
+            9496,
+            10192,
+            10668,
+            11116,
+            11980,
+            13412,
+            15388,
+            15984,
+            16480,
+            16976,
+            17476,
+            17960,
+            18440,
+            18948,
+            19408,
+            19892,
+            20372,
+            22016,
+            22532,
+            23012,
+            23548,
+            24020,
+            24528,
+            24996,
+            25476,
+            25988,
+            26524,
+            29044,
+            29504,
+            30036,
+            30476,
+            30944,
+            31396,
+            31876,
+            32692,
+            33156,
+            33632,
+            38740,
+            39212,
+            42864
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1664,
+            "sha256": "80b36c04ba4e3c781f28fbb9357f99c6f7c186596c27c5e62391477d92bc986b"
+          }
+        },
+        {
+          "sites": [
+            11360,
+            32112
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 340,
+            "sha256": "8217ab3fc7ebcf16c618171a82c778bcdb30305f9be8e0bc2685c2407ad48948"
+          }
+        },
+        {
+          "sites": [
+            11412,
+            11464,
+            11560,
+            32164,
+            32216,
+            32312,
+            40820,
+            40892,
+            40964
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 696,
+            "sha256": "8a8a46e050017396cf32932c9e474a9b7439f0bb9f6b86677eff1ebdb0a83c10"
+          }
+        },
+        {
+          "sites": [
+            11624,
+            11684,
+            32376,
+            32436,
+            41080,
+            41136
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__ZNSt3__119__shared_weak_count14__release_weakEv"
+          }
+        },
+        {
+          "sites": [
+            11712,
+            32464
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 164,
+            "sha256": "15f9d115328e2d8ef6dfc73c4a3ad933f4692ae7092687c7b85dc5e631fb369e"
+          }
+        },
+        {
+          "sites": [
+            14632,
+            14756,
+            14880,
+            15012
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1508,
+            "sha256": "d6eef1da2368699b071b9e06c1653afa0373c9ba8fc30c3b52eacee50be30dc4"
+          }
+        },
+        {
+          "sites": [
+            15100
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1928,
+            "sha256": "7e58ed8640845ba285d44df1bd9f88c656e2ae750d775a22b3294042550f0460"
+          }
+        },
+        {
+          "sites": [
+            21268,
+            28304
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 9032,
+            "sha256": "0e6f0857ca5908c8d58e20654645b7581a777db4f65cceb585cf4f03058c8fb9"
+          }
+        },
+        {
+          "sites": [
+            35720,
+            37928
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 932,
+            "sha256": "e2df4e26218f1029238c80b2f6ccae782d0452376fe903819c9d98cc5541cbf5"
+          }
+        },
+        {
+          "sites": [
+            35884,
+            36540,
+            36812
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 1100,
+            "sha256": "882d351e7def1fbc68501c3f623007e6d6edb3ea68bcc0622894c99d612528be"
+          }
+        },
+        {
+          "sites": [
+            35900,
+            36556,
+            36828
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 324,
+            "sha256": "f71baa73efe2cd08835040017f5f55d596bdead2f1ae0a8f318902c047dadd49"
+          }
+        },
+        {
+          "sites": [
+            37428,
+            37688,
+            44308,
+            44332
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__ZNSt3__112__next_primeEm"
+          }
+        },
+        {
+          "sites": [
+            37456,
+            37716
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 480,
+            "sha256": "9608df38fa14ae8848ae984ad932ba566ee06410a37db343942f944e1294f759"
+          }
+        },
+        {
+          "sites": [
+            40772
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 748,
+            "sha256": "7e2da0da1644c54395457899e7a10d233d6cb6fc15c5bc2fe7ce3368bf7864f8"
+          }
+        },
+        {
+          "sites": [
+            44364,
+            44380,
+            44396,
+            44412,
+            44428,
+            44444,
+            44460,
+            44476,
+            44492,
+            44508,
+            44524,
+            44540,
+            44556,
+            44572,
+            44588,
+            44604,
+            44620,
+            44636,
+            44652,
+            44668,
+            44684,
+            44700,
+            44716,
+            44732,
+            44748,
+            44764,
+            44780,
+            44796,
+            44812,
+            44828,
+            44844,
+            44860,
+            44876,
+            44892,
+            44908,
+            44924,
+            44940,
+            44956,
+            44972,
+            44988,
+            45004,
+            45020,
+            45036,
+            45052,
+            45068,
+            45084,
+            45100,
+            45116,
+            45132,
+            45148,
+            45164,
+            45180,
+            45196,
+            45212,
+            45228,
+            45244,
+            45260,
+            45276,
+            45292,
+            45308,
+            45324,
+            45340,
+            45356,
+            45372,
+            45388,
+            45404,
+            45420,
+            45436,
+            45452,
+            45468,
+            45484,
+            45500,
+            45516,
+            45532,
+            45548,
+            45564,
+            45580,
+            45596,
+            45612,
+            45628,
+            45644,
+            45660,
+            45676,
+            45692,
+            45708,
+            45724,
+            45740,
+            45756,
+            45772,
+            45788,
+            45804,
+            45820,
+            45836,
+            45852,
+            45868,
+            45884,
+            45900,
+            45916,
+            45932,
+            45948
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 248,
+            "sha256": "371104a977e58be19e52e8153a2b832c6ad16b6a81ef714f7fedb22a15f1b3a6"
+          }
+        },
+        {
+          "sites": [
+            45956
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "___stack_chk_fail"
+          }
+        },
+        {
+          "sites": [
+            45960
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 52,
+            "sha256": "37cfca5c076e5bf245f6064b0beee3357daca110a63e0d3b212a9ab93bfbfd88"
+          }
+        },
+        {
+          "sites": [
+            47028,
+            47084,
+            47780,
+            47816,
+            47852,
+            47888,
+            62280,
+            62340,
+            62400,
+            62460,
+            62608,
+            62668,
+            62728,
+            62876,
+            62912,
+            62972,
+            63080,
+            63188,
+            63228,
+            63264,
+            63300,
+            63340,
+            63380,
+            66684,
+            66792,
+            67000,
+            67560,
+            68244
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__Unwind_Resume"
+          }
+        },
+        {
+          "sites": [
+            48168
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 140,
+            "sha256": "16b4f15bd172f5582e1101715c89fb30fa8059647837209f59818ad1608c9e91"
+          }
+        },
+        {
+          "sites": [
+            59024,
+            66676,
+            66784,
+            66936,
+            66952,
+            66968,
+            66976,
+            66984,
+            66992,
+            67012,
+            67272,
+            67572,
+            67732,
+            67964
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 104,
+            "sha256": "1a3d735321020fab67b451ff3186af4d4e6ac256ac097111c79d55337762ae3f"
+          }
+        },
+        {
+          "sites": [
+            63408
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 96,
+            "sha256": "56fa0ba1edf6c749d5c5d841514901e8d95761aa6c4d8a7673b3ee9c54059ba5"
+          }
+        },
+        {
+          "sites": [
+            66908
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 60,
+            "sha256": "51d6d23f85e2f31804ceb83c79d1f164f35d45105f241fb93c307cbd544b3fe5"
+          }
+        },
+        {
+          "sites": [
+            66928,
+            66944,
+            66960,
+            67148,
+            67396
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 168,
+            "sha256": "5e6818c22e52277aa36e47ff5e1a97b0f6d1aac803788fd8e49567ec78ad2513"
+          }
+        },
+        {
+          "sites": [
+            68164,
+            68228
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 16,
+            "sha256": "39877b578f909966ce9cf4bc999bf56580e1a8dee1cb3fc07acb5329c1f0a472"
+          }
+        }
+      ]
+    },
+    "0x48b4548": {
+      "size": 492,
+      "sha256": "91e2884b1bec36fb881695100f3129ade02d71c3ced3c3c0f034823223e75ac0",
+      "anchor_offset": 164,
+      "anchor_hex": "e00b00f90001c03d0000803d00a1c03c00a0803c15680091930300b522000014f60308aa1f0100eba0050054c83a40b9",
+      "dependencies": [
+        {
+          "sites": [
+            32
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 492,
+            "sha256": "a46231dce5baed0e2b2570d56ddf918f64f4693bf047c12be810ed70be8fa52a"
+          }
+        },
+        {
+          "sites": [
+            324
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "_memmove"
+          }
+        },
+        {
+          "sites": [
+            344
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 432,
+            "sha256": "7f24b4a12b4d136664ceb27a20b92a755beb0c0645a09bbb757d8b0e44421dd9"
+          }
+        },
+        {
+          "sites": [
+            420
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 248,
+            "sha256": "371104a977e58be19e52e8153a2b832c6ad16b6a81ef714f7fedb22a15f1b3a6"
+          }
+        },
+        {
+          "sites": [
+            432
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 20,
+            "sha256": "eb4a74f741e18d1cea379b020e566367d389e8d62895cf20be85a88978d8ed6a"
+          }
+        },
+        {
+          "sites": [
+            436,
+            488
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 16,
+            "sha256": "39877b578f909966ce9cf4bc999bf56580e1a8dee1cb3fc07acb5329c1f0a472"
+          }
+        },
+        {
+          "sites": [
+            484
+          ],
+          "target": {
+            "kind": "import",
+            "symbol": "__Unwind_Resume"
+          }
+        }
+      ]
+    },
+    "0x48b3810": {
+      "size": 8,
+      "sha256": "35a192e065543e70a1a31909e95c62640c2f8d8503a3c70b2fb8ca7acf49177a",
+      "anchor_offset": 0,
+      "anchor_hex": "000440f9",
+      "dependencies": [
+        {
+          "sites": [
+            4
+          ],
+          "target": {
+            "kind": "function",
+            "entry": 0,
+            "size": 992,
+            "sha256": "4b2902fe1e3903cb58c2a99a85a45aefe03eeab3d82ff8979646b0bc85658853"
+          }
+        }
+      ],
+      "binding": {
+        "node": "0x4872604",
+        "site": 11852,
+        "other": 11856,
+        "kind": "page_add",
+        "slot": 48
+      }
+    }
+  },
+  "addresses": {
+    "4371202552": {
+      "node": "0x48b41f8",
+      "delta": 0
+    },
+    "4425059256": {
+      "node": "0x48cb62c",
+      "site": 188,
+      "kind": "branch",
+      "other": null
+    },
+    "4371203400": {
+      "node": "0x48b4548",
+      "delta": 0
+    },
+    "4370302768": {
+      "node": "0x47d8730",
+      "delta": 0
+    },
+    "4371200016": {
+      "node": "0x48b3810",
+      "delta": 0
+    }
+  },
+  "hooks": [
+    {
+      "name": "normal_enabled_pointer",
+      "kind": "pointer",
+      "table": {
+        "node": "0x4872604",
+        "site": 11852,
+        "other": 11856,
+        "kind": "page_add"
+      },
+      "slot": 48,
+      "original_va": 4371200016,
+      "replacement_relative": 1360
+    },
+    {
+      "name": "dropdown_enabled_pointer",
+      "kind": "pointer",
+      "table": {
+        "node": "0x4872604",
+        "site": 12464,
+        "other": 12468,
+        "kind": "page_add"
+      },
+      "slot": 48,
+      "original_va": 4371202552,
+      "replacement_relative": 1360
+    },
+    {
+      "name": "dropdown_setter_pointer",
+      "kind": "pointer",
+      "table": {
+        "node": "0x4872604",
+        "site": 12516,
+        "other": 12520,
+        "kind": "page_add"
+      },
+      "slot": 48,
+      "original_va": 4371203400,
+      "replacement_relative": 1424
+    }
+  ],
+  "blocks": [
+    {
+      "name": "pregame_enabled",
+      "relative": 1360,
+      "old_va": 4339675684,
+      "code_hex": "fd7bbea9f35301a9fd030091f30300aa080440f908f947b9a8000034350000941f0000f1e0079f1a03000014e00313aae9437894f35341a9fd7bc2a8c0035fd6",
+      "tail_hex": ""
+    },
+    {
+      "name": "pregame_setter",
+      "relative": 1424,
+      "old_va": 4339675748,
+      "code_hex": "fd7bbca9f35301a9f55b02a9fd030091f30300aaf40301aa350040b9bf060071a8030054080440f908f947b9e802003420000094000300b4f60300aa015c40f921e03091c0820291e203152a42005fb24300805204008052e5031faae6031faae7031faaff1b00f9e8c300913ab64595e01b40f9000100b4080040f9080540f900013fd604000014e00313aae10314aa95447894f55b42a9f35341a9fd7bc4a8c0035fd6",
+      "tail_hex": ""
+    },
+    {
+      "name": "pregame_data_guard",
+      "relative": 1600,
+      "old_va": 4339675924,
+      "code_hex": "fd7bbea9f35301a9fd030091130440f968fa47b9a802003460e643f900d5749440020037689645f969c22c911f0100f13401889a88a64ba9880100b40ac133913f010aeb230100540ae570395f090071c10000540a414cb95f09007161000054e00314aa02000014e0031faaf35341a9fd7bc2a8c0035fd6",
+      "tail_hex": ""
+    }
+  ],
+  "ios_runtime_tested": false
+}
