@@ -3,6 +3,7 @@
 Native service calls are intercepted; these checks cannot replace iOS testing.
 """
 import json
+import os
 import struct
 import unittest
 from pathlib import Path
@@ -146,7 +147,7 @@ class ExecutionTests(unittest.TestCase):
         for pointer in (True,False):
             for selected in range(12):
                 self.machine(0x1234000);data=self.context(pointer);events=[]
-                self.u32(data+0x578,1);self.put(data+0x57c,b'\1')
+                self.u32(data+0x578,2);self.put(data+0x57c,b'\1')
                 self.u32(0x500000,selected)
                 def native_set():
                     value=self.read32(self.reg(1));events.append(('type',value));self.u32(data+0x578,value)
@@ -157,33 +158,118 @@ class ExecutionTests(unittest.TestCase):
                 self.service(0x47d8730,lambda:self.uc.reg_write(UC_ARM64_REG_X0,0))
                 self.service(0x7c10c30,preset)
                 self.call(self.block('worldtypes','selector_setter'))
-                self.assertEqual(events,[('type',selected)] if selected<3 else [('type',2),('preset',selected-3)])
+                self.assertEqual(events,[] if selected<3 else [('preset',selected-3)])
                 self.u32(0x500258,0)
                 def lookup():
                     self.assertIn(self.reg(0),(data+0x538,data+0x510))
                     self.assertEqual(self.reg(1),self.base+0x139e2830)
                     self.uc.reg_write(UC_ARM64_REG_X0,0x500200)
                 self.service(0x23ecf5c,lookup)
-                self.assertEqual(self.call(self.block('worldtypes','selector_getter')),selected if selected!=2 else 3)
+                self.assertEqual(self.call(self.block('worldtypes','selector_getter')),selected if selected>=3 else 3)
 
-    def test_world_map_extensions_preserve_original_entries(self):
+    def test_preset_setter_does_not_change_world_type(self):
+        for world_type in (0,1,2):
+            for selected in (0,2,3,11,12,0xffffffff):
+                self.machine();data=self.context(True);events=[]
+                self.u32(data+0x578,world_type);self.u32(0x500000,selected)
+                self.service(0x48b1e88,lambda:self.uc.reg_write(UC_ARM64_REG_X0,world_type))
+                self.service(0x48b208c,lambda:events.append('unexpected-world-write'))
+                self.service(0x47d8730,lambda:self.uc.reg_write(UC_ARM64_REG_X0,0))
+                self.service(0x7c10c30,lambda:events.append(self.reg(1)))
+                self.call(self.block('worldtypes','selector_setter'))
+                self.assertEqual(events,[selected-3] if world_type==2 and 3<=selected<=11 else [])
+                self.assertEqual(self.read32(data+0x578),world_type)
+
+    def test_hidden_preset_selector_has_a_valid_default(self):
+        for world_type in (0,1):
+            self.machine();self.context(True)
+            self.service(0x48b1e88,lambda:self.uc.reg_write(UC_ARM64_REG_X0,world_type))
+            self.assertEqual(self.call(self.block('worldtypes','selector_getter')),3)
+
+    def test_separate_preset_maps(self):
         for name,helper in [('radio_map_extension',0x3c0b5b4),('label_map_extension',0x364e570)]:
             self.machine(0x1234000);events=[]
             def insert():
                 self.assertEqual(self.reg(0),0x300000)
-                if not events:
-                    self.assertEqual((self.reg(1),self.reg(2)),(0x500000,0x500100))
-                    events.append('original')
-                else:
-                    self.assertEqual(self.reg(1),self.reg(2))
-                    raw=bytes(self.uc.mem_read(self.reg(1),32))
-                    value=struct.unpack_from('<I',raw,24 if name.startswith('radio') else 0)[0]
-                    events.append(value)
+                self.assertEqual(self.reg(1),self.reg(2))
+                raw=bytes(self.uc.mem_read(self.reg(1),32))
+                value=struct.unpack_from('<I',raw,24 if name.startswith('radio') else 0)[0]
+                events.append(value)
                 for reg in (UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2):self.uc.reg_write(reg,0)
             self.service(helper,insert)
             self.uc.reg_write(UC_ARM64_REG_X2,0x500100)
             self.call(self.block('worldtypes',name))
-            self.assertEqual(events,['original']+list(range(3,12)))
+            self.assertEqual(events,list(range(3,12)))
+
+    def test_world_and_preset_callbacks_have_separate_state(self):
+        for tagged in (False,True):
+            for selected in (0,1,2,3,11):
+                self.machine(0x1234000);self.context(True);events=[]
+                self.u64(0x300008,0x310000|int(tagged));self.u32(0x500000,selected)
+                def original_get():
+                    self.assertEqual(struct.unpack('<Q',self.uc.mem_read(self.reg(0)+8,8))[0],0x310000)
+                    self.uc.reg_write(UC_ARM64_REG_X0,2)
+                def preset_get():
+                    self.assertEqual(struct.unpack('<Q',self.uc.mem_read(self.reg(0)+8,8))[0],0x310000)
+                    self.uc.reg_write(UC_ARM64_REG_X0,7)
+                self.service(0x48b1e88,original_get)
+                self.service(self.block('worldtypes','selector_getter'),preset_get)
+                self.assertEqual(self.call(self.block('worldtypes','getter_dispatch')),7 if tagged else 2)
+                def save(name):
+                    def inner():
+                        self.assertEqual(struct.unpack('<Q',self.uc.mem_read(self.reg(0)+8,8))[0],0x310000)
+                        self.assertEqual(self.read32(self.reg(1)),selected);events.append(name)
+                    return inner
+                self.service(0x48b208c,save('world'))
+                self.service(self.block('worldtypes','selector_setter'),save('preset'))
+                self.call(self.block('worldtypes','setter_dispatch'))
+                self.assertEqual(events,['preset' if tagged else 'world'])
+
+    def test_registers_independent_selector_and_inline_callbacks(self):
+        for slide in (0,0x1234000):
+            self.machine(slide);registered=[];insertions=[];destroyed=[]
+            for address,text in [(0x500100,'world_type_dropdown'),(0x500140,'#world_type_label'),(0x500180,'#world_type_enabled')]:
+                self.put(address,text.encode().ljust(23,b'\0')+bytes([len(text)]))
+            for address in (0x500200,0x500240,0x500280):
+                self.put(address,struct.pack('<4Q',0x600000,0x310000,0,address))
+            self.u64(0x208000,0x500280)
+            for n,value in [(2,0x500140),(3,0x500400),(4,0x500440),(5,0x500180),(6,0x500200),(7,0x500240)]:
+                self.uc.reg_write(UC_ARM64_REG_X0+n,value)
+            def registration():
+                name_ptr=self.reg(1);length=bytes(self.uc.mem_read(name_ptr+23,1))[0]
+                name=bytes(self.uc.mem_read(name_ptr,length)).decode()
+                stack=self.uc.reg_read(UC_ARM64_REG_SP)
+                setter=struct.unpack('<Q',self.uc.mem_read(stack,8))[0]
+                getter=self.reg(7)
+                enabled=struct.unpack('<Q',self.uc.mem_read(self.reg(6)+8,8))[0]
+                get_model=struct.unpack('<Q',self.uc.mem_read(getter+8,8))[0]
+                set_model=struct.unpack('<Q',self.uc.mem_read(setter+8,8))[0]
+                self.assertEqual(enabled,0x310000)
+                self.assertEqual(struct.unpack('<Q',self.uc.mem_read(getter+24,8))[0],getter)
+                self.assertEqual(struct.unpack('<Q',self.uc.mem_read(setter+24,8))[0],setter)
+                registered.append((name,get_model,set_model))
+            self.service(0x4b727ec,registration)
+            self.service(0x3c0b5b4,lambda:insertions.append('radio'))
+            self.service(0x364e570,lambda:insertions.append('label'))
+            self.service(0x361c024,lambda:destroyed.append('label'))
+            self.service(0x12940,lambda:destroyed.append('radio'))
+            self.call(self.block('worldtypes','register_flat_presets'),0x310000,0x500100)
+            self.assertEqual(registered,[('world_type_dropdown',0x310000,0x310000),('flat_presets',0x310001,0x310001)])
+            self.assertEqual(insertions,['radio']*9+['label']*9)
+            self.assertEqual(destroyed,['label','radio'])
+
+    @unittest.skipUnless(os.environ.get('MCPE_TEST_INPUT'),'MCPE_TEST_INPUT is not set')
+    def test_real_inline_callback_copy_preserves_selector_identity(self):
+        with open(os.environ['MCPE_TEST_INPUT'],'rb') as source:
+            for table in (0x133073c8,0x13307410):
+                source.seek(table+24);pointer=struct.unpack('<Q',source.read(8))[0]&((1<<36)-1)
+                offset=pointer-0x100000000;source.seek(offset);code=source.read(20)
+                for slide in (0,0x1234000):
+                    self.machine(slide);self.put(self.base+offset,code)
+                    self.put(0x500200,struct.pack('<QQ',self.base+table,0x310001))
+                    self.call(offset,0x500200,0x500300)
+                    copied=struct.unpack('<QQ',self.uc.mem_read(0x500300,16))
+                    self.assertEqual(copied,(self.base+table,0x310001))
 
     def test_waypoints_integer_rule_and_locked_states(self):
         for pointer in (True,False):

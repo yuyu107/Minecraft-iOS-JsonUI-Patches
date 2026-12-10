@@ -141,13 +141,18 @@ def prepare(source, modules, audit_island=True):
                     if table is None:raise Refused('回调表不在映射区')
                     at=table+hook['slot'];value=struct.unpack_from('<Q',data,at)[0];mask=(1<<36)-1
                     if value>>63 or value&mask!=address(hook['original_va']):raise Refused('回调指针与原生函数关系不符')
+                    for dependency in hook.get('callback_dependencies',[]):
+                        pointer=struct.unpack_from('<Q',data,table+dependency['slot'])[0]
+                        if pointer>>63 or image.dependency(pointer&mask)!=dependency['target']:
+                            raise Refused('独立预设回调复制/析构结构发生变化')
                     if destination>mask:raise Refused('回调地址超出支持范围')
                     add(hook['name'],at,struct.pack('<Q',(value&~mask)|destination))
                 else:
                     at=found[hook['node']]+hook['delta'];delta=destination-image.macho.fo2va(at)
                     if delta%4 or not -(1<<27)<=delta<(1<<27):raise Refused('入口跳转超出范围')
                     add(hook['name'],at,struct.pack('<I',hook['opcode']|((delta//4)&0x3ffffff)))
-            configs[recipe['module']]={'profile':'auto-'+(image.uuid or 'unknown')[:8], 'module':recipe['module'], 'changes':sorted(changes,key=lambda c:c['offset'])}
+            configs[recipe['module']]={'profile':'auto-'+(image.uuid or 'unknown')[:8], 'module':recipe['module'],
+                                      'selector_layout':recipe.get('selector_layout'), 'changes':sorted(changes,key=lambda c:c['offset'])}
         all_changes=[c for config in configs.values() for c in config['changes']]
         validate_changes(all_changes,len(data))
         fingerprint=digest(source)

@@ -19,6 +19,7 @@ from profile_patch import try_apply, identify, set_automatic, plan as validate_p
 from auto_adapt import prepare as prepare_automatic
 from ipa_resources import IPA
 from embedded_ui import merge_ui
+from flat_presets_ui import configure as configure_flat_presets
 FEATURES = [('hardcore', '极限模式'), ('audio', '在线音频'),
             ('flat', '超平坦预设选择'), ('old', '旧版世界选择'), ('waypoints', '玩家路径点')]
 ORDER = ['hardcore', 'audio', 'worldtypes', 'waypoints']
@@ -50,7 +51,7 @@ def parse_features(text):
 def modules_for(features):
     return [m for m in ORDER if m in features or (m == 'worldtypes' and {'flat', 'old'} & set(features))]
 
-def build_pack(features, output):
+def build_pack(features, output, separate_presets=True):
     """Compose selected assets, merging the two world-section definitions explicitly."""
     files = {}
     for module in modules_for(features):
@@ -78,6 +79,7 @@ def build_pack(features, output):
         files[world][key]['$radio_buttons'] = filtered
         if bridge in files:
             files[world].update({k:v for k,v in files.pop(bridge).items() if k != 'namespace'})
+    configure_flat_presets(files,features,separate_presets)
     # Explicit namespaced definitions, with controls loaded before the consuming page.
     paths = sorted(files, key=lambda p: ('controls' not in p, p))
     files['ui/_ui_defs.json'] = {'ui_defs': paths}
@@ -86,8 +88,8 @@ def build_pack(features, output):
         'name':'JSON UI 整合 · '+(' / '.join(dict(FEATURES)[f] for f in features) or '无界面模块'),
         'description':'由 iOS JSON UI 模块工具生成；停用旧测试包，保留本包。',
         'uuid':str(uuid.uuid5(uuid.NAMESPACE_URL, 'jsonui-suite/header/'+seed)),
-        'version':[1,3,0], 'min_engine_version':[1,21,0]},
-        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,3,0]}]}
+        'version':[1,4,0], 'min_engine_version':[1,21,0]},
+        'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'jsonui-suite/module/'+seed)), 'version':[1,4,0]}]}
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items(): z.writestr(name, json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
@@ -152,6 +154,7 @@ def invoke_backend(module, source, output, log):
             if expected != b.read(len(old)): raise ValueError('模块出现未声明的修改')
             pos += len(old)
     record_out = {'id':module, 'changes':changes, 'backend_sha256':digest(backend)}
+    if record.get('selector_layout'):record_out['selector_layout']=record['selector_layout']
     if record.get('automatic'):
         record_out.update(profile=record['profile'],automatic=True,
                           engine_sha256=digest(ROOT/'core/auto_adapt.py'),
@@ -240,10 +243,13 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
                     current.unlink(); current=nxt
             shutil.move(str(current),str(result_dir/'minecraftpe'))
             out_sha=digest(result_dir/'minecraftpe')
-            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.3.1-test1','source':source.name,
+            write_json(result_dir/'UNDO.json',{'schema':SCHEMA,'tool_version':'1.4.0-test1','source':source.name,
                 'source_ipa_entry':entry,'base_sha256':base_sha,'output_sha256':out_sha,
                 'features':features,'modules':records,'ios_runtime_tested':False})
-            if any(f != 'hardcore' for f in features): build_pack(features,result_dir/'JSON_UI_Selected.mcpack')
+            separate_presets=not any(r['id']=='worldtypes' and r.get('selector_layout')!='independent-flat-presets-v1' for r in records)
+            if 'flat' in features and not separate_presets:
+                print('此旧后端仍使用合并式预设列表；独立预设入口需匹配新版原生规则。',flush=True)
+            if any(f != 'hardcore' for f in features): build_pack(features,result_dir/'JSON_UI_Selected.mcpack',separate_presets)
             if embedded:
                 print('正在将所选 UI 合并进 IPA，并重建修改过的 brarchive…',flush=True)
                 assets={}
@@ -253,7 +259,7 @@ def run(source, features, output, previous=None, remove=None, restore=False, ui_
                         assets={n:json.loads(pack_zip.read(n)) for n in pack_zip.namelist() if n.startswith('ui/')}
                 package=IPA(source,print,ui_only=True)
                 ui_files=merge_ui(package,features,assets,target_pack)
-                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.3.1-test1',
+                report={'schema':'jsonui-ipa-build-v1','tool_version':'1.4.0-test1',
                         'source_sha256':digest(source),'features':features,'target_pack':target_pack,
                         'ui_files':ui_files,'requires_resigning':True,'ios_runtime_tested':False}
                 stamp=json.dumps(report,ensure_ascii=False,indent=2).encode('utf-8')

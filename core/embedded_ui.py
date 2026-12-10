@@ -2,6 +2,7 @@
 import copy
 import json
 import re
+from flat_presets_ui import CONTROLS as PRESET_CONTROLS, insert_into_page
 
 
 def loads_jsonc(raw):
@@ -54,7 +55,8 @@ def merge_ui(ipa, features, assets, pack='vanilla'):
     if {'flat','old','waypoints'} & set(features):
         path = 'ui/settings_sections/world_section.json'
         page = read(path)
-        if {'flat','old'} & set(features):
+        separate='flat' in features and PRESET_CONTROLS in assets
+        if {'flat','old'} & set(features) and not separate:
             key = 'world_type_dropdown_content@settings_common.option_radio_dropdown_group'
             dropdown = control(page,key)
             existing = dropdown.get('$radio_buttons')
@@ -73,6 +75,17 @@ def merge_ui(ipa, features, assets, pack='vanilla'):
             replacement = [item for item in replacement if owned(binding(item))]
             if not replacement: raise ValueError('世界类型模块资源不完整')
             existing.extend(replacement)
+        elif separate:
+            # Leave all native world-type choices and labels intact.
+            insert_into_page(page)
+            modified[PRESET_CONTROLS]=copy.deepcopy(assets[PRESET_CONTROLS])
+            if 'old' in features:
+                key='world_type_dropdown_content@settings_common.option_radio_dropdown_group'
+                existing=control(page,key).get('$radio_buttons')
+                if not isinstance(existing,list):raise ValueError('世界类型列表结构已变化')
+                if not any(next(iter(item.values())).get('$toggle_state_binding_name')=='#world_type_radio_old' for item in existing):
+                    extra=assets[key] if key in assets else assets[path][key]
+                    existing.extend(copy.deepcopy(item) for item in extra['$radio_buttons'] if next(iter(item.values())).get('$toggle_state_binding_name')=='#world_type_radio_old')
         if 'waypoints' in features:
             key='player_waypoints_option@settings_common.option_generic'
             control(page,key)['$control_name']='waypoints_module6.dropdown'
@@ -85,8 +98,9 @@ def merge_ui(ipa, features, assets, pack='vanilla'):
             raise ValueError('原始 UI 注册表结构已变化')
         for path in modified:
             if path == 'ui/_ui_defs.json' or path in paths: continue
-            if path.endswith('waypoints_module6_controls.json'): paths.insert(0,path)
+            if path.endswith(('waypoints_module6_controls.json','flat_presets_controls.json')): paths.insert(0,path)
             else: paths.append(path)
     for path,value in modified.items():
         ipa.change(pack+'/'+path, json.dumps(value,ensure_ascii=False,separators=(',',':')).encode('utf-8'))
     return sorted(pack+'/'+path for path in modified)
+

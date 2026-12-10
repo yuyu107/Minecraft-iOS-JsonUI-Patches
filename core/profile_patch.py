@@ -121,6 +121,8 @@ def try_apply(module, source, output):
     if profile is None:
         return False
     changes, active = plan(source, module, profile)
+    config=profile.get('_configs',{}).get(module)
+    if config is None:config=read_json(ROOT/'modules'/module/'profiles'/(profile['id']+'.json'))
     output = Path(output)
     suffix = '_WAYPOINTS_UNDO.json' if module == 'waypoints' else '_UNDO.json'
     undo = Path(str(output)+suffix)
@@ -142,6 +144,7 @@ def try_apply(module, source, output):
         undo.write_text(json.dumps({'schema':'jsonui-profile-module-v1', 'profile':profile['id'],
             'input_sha256':before, 'output_sha256':expected, 'changes':changes,
             'automatic':profile.get('automatic',False),
+            'selector_layout':config.get('selector_layout'),
             'already_active':active, 'ios_runtime_tested':False}, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     except Exception:
         output.unlink(missing_ok=True)

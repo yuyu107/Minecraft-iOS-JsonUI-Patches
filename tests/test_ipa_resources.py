@@ -27,6 +27,9 @@ def documents():
         GENERAL:{'namespace':'general_section','new_version_control':{'keep':'future'},'general_tab_section':{
             'controls':[{'new_original_control':{'text':'keep'}},{'websockets_enabled_toggle@settings_common.option_toggle':{'unchanged':True}}]}},
         WORLD:{'namespace':'world_section','future_control':{'keep':True},
+            'game_section':{'controls':[{'renamed_world_selector@settings_common.option_dropdown':{
+                '$dropdown_name':'world_type_dropdown','$option_label':'original world label','keep':17}},
+                {'future_after':{'keep':True}}]},
             'world_type_dropdown_content@settings_common.option_radio_dropdown_group':{
                 'future_property':7,'$radio_buttons':[
                     {'infinite@x':{'$toggle_state_binding_name':'#world_type_radio_infinite','custom':7}},
@@ -87,9 +90,15 @@ class ArchiveTests(unittest.TestCase):
                 buttons=selector['$radio_buttons'];self.assertEqual(buttons[0]['infinite@x']['custom'],7)
                 bindings=[next(iter(x.values()))['$toggle_state_binding_name'] for x in buttons]
                 self.assertIn('#future_mode',bindings)
-                self.assertEqual(sum(b.startswith('#flat_preset_') for b in bindings),9 if 'flat' in features else 0)
+                self.assertEqual(sum(b.startswith('#flat_preset_') for b in bindings),0)
                 self.assertEqual('#world_type_radio_old' in bindings,'old' in features)
-                self.assertEqual('#world_type_radio_flat' in bindings,'flat' not in features)
+                self.assertIn('#world_type_radio_flat',bindings)
+                children=world['game_section']['controls']
+                self.assertEqual(children[0]['renamed_world_selector@settings_common.option_dropdown']['keep'],17)
+                if 'flat' in features:
+                    self.assertIn('jsonui_flat_presets@flat_presets_module.section',children[1])
+                    preset=loads_jsonc(ipa.read('vanilla/ui/flat_presets_controls.json'))
+                    self.assertEqual(len(preset['content@settings_common.option_radio_dropdown_group']['$radio_buttons']),9)
                 self.assertEqual(world['player_waypoints_option@settings_common.option_generic']['keep'],True)
                 defs=loads_jsonc(ipa.read('vanilla/ui/_ui_defs.json'))
                 self.assertIn('ui/original_controls.json',defs['ui_defs'])
@@ -121,7 +130,8 @@ class ArchiveTests(unittest.TestCase):
         def backend(module,source,output,log):
             data=source.read_bytes();at=suite.ORDER.index(module);new=bytes([65+at])
             output.write_bytes(data[:at]+new+data[at+1:])
-            return {'id':module,'changes':[{'offset':at,'before':data[at:at+1].hex(),'after':new.hex()}]}
+            return {'id':module,'selector_layout':'independent-flat-presets-v1' if module=='worldtypes' else None,
+                    'changes':[{'offset':at,'before':data[at:at+1].hex(),'after':new.hex()}]}
         try:
             suite.invoke_backend=backend
             with tempfile.TemporaryDirectory() as directory:
@@ -143,3 +153,4 @@ class ArchiveTests(unittest.TestCase):
         finally:suite.invoke_backend=original
 
 if __name__=='__main__':unittest.main()
+

@@ -99,6 +99,8 @@ def build(source, profile_id='d384ca96'):
                     _,owner,a,b=max(candidates);key,_=node(owner)
                     hooks.append({'name':change['name'],'kind':'pointer','table':{'node':key,'site':a-owner,'other':b-owner,'kind':'page_add'},
                                   'slot':48,'original_va':old,'replacement_relative':(struct.unpack('<Q',after)[0]&((1<<36)-1))-m.fo2va(profile['island']['start'])})
+                    if config.get('selector_layout')=='independent-flat-presets-v1':
+                        hooks[-1]['callback_dependencies']=[{'slot':slot,'target':image.dependency(struct.unpack_from('<Q',data,at-48+slot)[0]&((1<<36)-1))} for slot in (16,24,32,40)]
                     addresses.setdefault(str(old),{'node':node(m.va2fo(old))[0],'delta':m.va2fo(old)-image.bounds(m.va2fo(old))[0]})
                 else:
                     key,owner=node(at)
@@ -164,6 +166,7 @@ def build(source, profile_id='d384ca96'):
                     grouped.setdefault(identity,{'sites':[],'target':dependency['target']})['sites'].append(dependency['site'])
                 spec['dependencies']=list(grouped.values())
             output={'schema':'jsonui-structural-recipe-v1','module':module,'reference_sha256':profile['base_sha256'],
+                    'selector_layout':config.get('selector_layout'),
                     'old_island_va':m.fo2va(profile['island']['start']),'island_span':profile['island']['end']-profile['island']['start'],
                     'nodes':nodes,'addresses':addresses,'hooks':hooks,'blocks':blocks,'ios_runtime_tested':False}
             path=ROOT/'modules'/module/'auto_recipe.json';path.write_text(json.dumps(output,indent=2)+'\n')

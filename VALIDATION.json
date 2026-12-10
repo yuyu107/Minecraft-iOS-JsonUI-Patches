@@ -1,9 +1,9 @@
 {
-  "tool": "iOS JSON UI Modular 1.3.1-test1",
+  "tool": "iOS JSON UI Modular 1.4.0-test1",
   "build_uuid": "D384CA96-830E-3BC0-B874-99E2FA436FB6",
   "base_size": 343480224,
   "base_sha256": "9cd2ac4e7a3da2a9dc15ccec8c878db587adce451d1ec047f911e8b532e9c124",
-  "all_selected_sha256": "f5144ab2ffa8250f7f03bbffec3c5a0f73ad7c643b40bd27616e3b22064e6284",
+  "all_selected_sha256": "92b1101f6da89f200b342db120760d82afe4e85dbc14022ee8392ad78cac27a9",
   "restore_exact": true,
   "known_native_combinations_checked": 16,
   "ui_combinations_checked": 32,
@@ -50,7 +50,7 @@
   },
   "upgrade_from_test1_with_undo_exact": true,
   "other_module_changes_unchanged": true,
-  "test_methods_passed": 20,
+  "test_methods_passed": 27,
   "ipa_embedding": {
     "source": "user supplied IPAJsonUI-Windows.zip / ipa_json_ui.py",
     "brarchive_version": 1,
@@ -75,7 +75,7 @@
       "external mcpack mode retained"
     ]
   },
-  "test_methods_skipped_without_original_input": 2,
+  "test_methods_skipped_without_original_input": 0,
   "automatic_adaptation": {
     "reference_builds_tested": 1,
     "real_second_game_build_tested": false,
@@ -83,8 +83,8 @@
     "reference_patch_bytes_equal_exact_profile": true,
     "automatic_all_modules_applied": true,
     "automatic_restore_exact": true,
-    "functions_checked_all_modules": 22,
-    "direct_call_sites_checked": 3425,
+    "functions_checked_all_modules": 25,
+    "direct_call_sites_checked": 3443,
     "synthetic_address_relocation_tested": true,
     "global_page_relocation_tested": true,
     "field_change_rejected": true,
@@ -95,8 +95,9 @@
     "ios_runtime_tested": false
   },
   "latest_default_test_run": {
-    "passed": 20,
-    "skipped_optional": 2
+    "passed": 27,
+    "skipped_optional": 0,
+    "optional_input_and_unicorn_enabled": true
   },
   "waypoints_in_game": {
     "exact_profile": "d384ca96",
@@ -119,5 +120,27 @@
     "upgrade_from_previous_automatic_output_with_undo_passed": true,
     "exact_restore_passed": true,
     "other_modules_patch_bytes_unchanged": true
+  },
+  "flat_presets_separate": {
+    "profile": "d384ca96",
+    "independent_native_selector": "flat_presets",
+    "ordinary_world_type_binding_unchanged": true,
+    "preset_write_cannot_change_world_type": true,
+    "nonflat_preset_write_rejected": true,
+    "hidden_selector_default_valid": true,
+    "registration_and_map_cleanup_abi_emulated": true,
+    "real_inline_callback_copy_emulated": true,
+    "callback_copy_destroy_slots_checked_on_auto_adaptation": 8,
+    "panel_visible_only_when_flat": true,
+    "panel_initially_collapsed": true,
+    "ui_combinations_checked": 32,
+    "embedded_renamed_world_selector_preserved": true,
+    "external_full_world_page_replaced": false,
+    "legacy_backend_layout": "unchanged inline list",
+    "known_and_automatic_patch_bytes_equal": true,
+    "rollback_exact": true,
+    "other_modules_patch_bytes_unchanged": true,
+    "actual_device_render_tested": false,
+    "actual_texture_packs_tested": 0
   }
 }

@@ -10,10 +10,21 @@ class SuiteTests(unittest.TestCase):
     with zipfile.ZipFile(p) as z:
      js={n:json.loads(z.read(n)) for n in z.namelist()};defs=js['ui/_ui_defs.json']['ui_defs'];self.assertEqual(set(defs),set(js)-{'manifest.json','ui/_ui_defs.json'})
      if 'worldtypes' in s.modules_for(fs):
-      w=js['ui/settings_sections/world_section.json'];rad=w['world_type_dropdown_content@settings_common.option_radio_dropdown_group']['$radio_buttons'];keys=[next(iter(x)) for x in rad]
-      self.assertEqual(any(k.startswith('old_world') for k in keys),'old' in fs)
-      self.assertEqual(sum(k.startswith('flat_preset') for k in keys),9 if 'flat' in fs else 0)
-      self.assertEqual('flat_world_type_toggle@settings_common.radio_with_label' in keys,'flat' not in fs)
+      w=js['ui/settings_sections/world_section.json'];key='world_type_dropdown_content@settings_common.option_radio_dropdown_group'
+      self.assertNotIn('controls',w.get('game_section',{}))
+      if 'old' in fs:
+       keys=[next(iter(x)) for x in w[key]['$radio_buttons']]
+       self.assertTrue(any(k.startswith('old_world') for k in keys));self.assertFalse(any(k.startswith('flat_preset') for k in keys))
+       self.assertIn('flat_world_type_toggle@settings_common.radio_with_label',keys)
+      else:self.assertNotIn(key,w)
+      if 'flat' in fs:
+       definition=js['ui/flat_presets_controls.json']
+       self.assertEqual(len(definition['content@settings_common.option_radio_dropdown_group']['$radio_buttons']),9)
+       self.assertEqual(w['game_section']['modifications'][0]['operation'],'insert_after')
+       section=definition['section'];self.assertEqual(section['bindings'][0]['binding_name'],'#world_type_radio_flat')
+       expand=section['controls'][0]['expand@common_toggles.light_text_toggle'];self.assertFalse(expand['$toggle_default_state'])
+       dropdown=section['controls'][1]['expanded']['controls'][0]['preset@settings_common.option_dropdown']
+       self.assertEqual(dropdown['$dropdown_name'],'flat_presets')
       if 'waypoints' in fs:self.assertIn('waypoints_module6.dropdown',w['player_waypoints_option@settings_common.option_generic'].values());self.assertNotIn('ui/waypoints_module6_bridge.json',js)
      self.assertEqual('ui/waypoints_module6_controls.json' in js,'waypoints' in fs)
      self.assertEqual('ui/settings_sections/general_section.json' in js,'audio' in fs)
@@ -38,3 +49,4 @@ class SuiteTests(unittest.TestCase):
     (r/'minecraftpe').write_bytes(b'changed!');self.assertRaises(ValueError,s.run,r/'minecraftpe',[],t/'mismatch')
   finally:s.invoke_backend=original
 if __name__=='__main__':unittest.main()
+
